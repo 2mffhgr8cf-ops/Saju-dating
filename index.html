@@ -100,7 +100,7 @@ body {
   font-variant-numeric: tabular-nums;
   padding-bottom: calc(28px + env(safe-area-inset-bottom));
 }
-button, input, select { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 [hidden] { display: none !important; }
 .hanja { font-family: Hahmlet, Georgia, serif; font-weight: 700; }
@@ -211,9 +211,9 @@ button { cursor: pointer; }
   transition: transform .12s ease-out;
 }
 .profile-card:active { transform: scale(.985); }
-.pc-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.pc-top { display: flex; align-items: center; justify-content: space-between; gap: 4px 10px; flex-wrap: wrap; }
 .pc-sub, .pc-bio, .pc-foot { display: block; }
-.pc-name { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+.pc-name { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
 .pc-meta { font-size: 15px; font-weight: 600; color: var(--quiet); white-space: nowrap; }
 .pc-sub { margin: 3px 0 0; font-size: 15.5px; font-weight: 600; color: var(--quiet); }
 .pc-bio { margin: 9px 0 0; font-size: 17px; line-height: 1.5; }
@@ -418,9 +418,57 @@ input[type="date"].input, input[type="time"].input { min-width: 0; }
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+/* ---------- 계정 표시줄 ---------- */
+.acct-bar {
+  max-width: 600px; margin: 0 auto;
+  padding: 0 16px 6px;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px 10px;
+  flex-wrap: wrap;
+  font-size: 14.5px; font-weight: 600; color: var(--quiet);
+}
+.acct-who { min-width: 0; overflow-wrap: anywhere; }
+.acct-who strong { color: var(--text); font-weight: 800; }
+.acct-btns { display: flex; gap: 6px; flex: none; margin-left: auto; }
+.btn-mini-key { background: var(--key); color: var(--on-key); border-color: var(--on-key); }
+.btn:disabled, .btn-mini:disabled { opacity: .55; }
+
+/* ---------- 프로필 출처 태그 (샘플 / 가입자 / 내 프로필) ---------- */
+.tag {
+  display: inline-block; flex: none;
+  padding: 2px 8px; border-radius: 999px;
+  font-size: 12px; font-weight: 800; line-height: 1.6; letter-spacing: 0;
+  white-space: nowrap;
+}
+.tag-sample { background: var(--fill); color: var(--quiet); }
+.tag-real { background: var(--pos-bg); color: var(--pos); }
+.tag-mine { background: var(--key); color: var(--on-key); }
+
+/* ---------- 회원가입 · 로그인 ---------- */
+.auth-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 14px; }
+.auth-tab {
+  min-height: 52px; padding: 0 8px;
+  border-radius: 14px; border: 2px solid transparent;
+  background: var(--fill); color: var(--text);
+  font-size: 17px; font-weight: 800;
+  transition: transform .12s ease-out;
+}
+.auth-tab:active { transform: scale(.97); }
+.auth-tab[aria-pressed="true"] { background: var(--key); color: var(--on-key); border-color: var(--on-key); }
+.signup-step { margin: 2px 0 12px; font-size: 19px; font-weight: 800; }
+.signup-step .quiet-note { display: block; margin-top: 2px; }
+textarea.input { min-height: 78px; padding: 12px 14px; resize: vertical; line-height: 1.45; }
+
+/* ---------- 내 프로필 계정 카드 ---------- */
+.acct-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.acct-name { font-size: 19px; font-weight: 800; }
+.acct-email { font-size: 15px; font-weight: 600; color: var(--quiet); overflow-wrap: anywhere; }
+.acct-note { margin: 10px 0 0; font-size: 14.5px; font-weight: 600; color: var(--quiet); line-height: 1.5; }
+.guest-invite p { margin: 0 0 12px; font-size: 16px; font-weight: 600; line-height: 1.5; }
+.guest-invite .btn + .btn { margin-top: 8px; }
+
 /* ---------- 넓은 화면 ---------- */
 @media (min-width: 700px) {
-  .wrap, .top, .tabs { max-width: 640px; }
+  .wrap, .top, .tabs, .acct-bar { max-width: 640px; }
   #homeList { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; align-items: start; }
   #homeList .profile-card { margin-bottom: 12px; }
   .lock-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
@@ -444,6 +492,7 @@ input[type="date"].input, input[type="time"].input { min-width: 0; }
   <h1>사주 궁합</h1>
   <p class="tagline">생년월일시로 보는 재미 궁합</p>
 </header>
+<div class="acct-bar" id="acctBar"></div>
 <nav class="tabs" id="tabs" aria-label="메뉴">
   <button class="tab" type="button" data-tab="home" aria-pressed="true">추천</button>
   <button class="tab" type="button" data-tab="me" aria-pressed="false">내 사주</button>
@@ -459,15 +508,35 @@ input[type="date"].input, input[type="time"].input { min-width: 0; }
       <div class="card my-strip" id="homeMy"></div>
       <div class="chips" id="regionChips" role="group" aria-label="지역 선택"></div>
       <div id="homeList"></div>
-      <p class="foot-note">샘플 프로필은 모두 가상의 인물이에요.<br>사주 궁합은 재미로 보는 것이고, 절기 경계는 근사치예요.</p>
+      <p class="foot-note">'샘플' 표시가 붙은 프로필은 모두 가상의 인물이에요.<br>'가입자' 표시는 이 앱에 실제로 가입한 회원이에요.<br>사주 궁합은 재미로 보는 것이고, 절기 경계는 근사치예요.</p>
     </div>
   </section>
 
-  <!-- 내 사주 -->
+  <!-- 내 사주 (로그인하면 내 프로필) -->
   <section id="screen-me" class="screen" hidden>
     <div class="wrap">
-      <h2 class="sec-title">내 사주</h2>
-      <p class="sec-sub">양력 생년월일만 지원해요. 음력 입력은 아직 없어요.</p>
+      <h2 class="sec-title" id="meTitle">내 사주</h2>
+      <p class="sec-sub" id="meSub">양력 생년월일만 지원해요. 음력 입력은 아직 없어요.</p>
+
+      <!-- 로그인했을 때: 계정 카드 -->
+      <div class="card account-card" id="meAccountCard" hidden>
+        <div class="acct-row">
+          <div>
+            <div class="acct-name"><strong id="meAccountNick">회원</strong>님</div>
+            <div class="acct-email" id="meAccountEmail"></div>
+          </div>
+          <button class="btn-mini" type="button" data-auth-action="logout">로그아웃</button>
+        </div>
+        <p class="acct-note">가입한 계정이에요. 아래 사주 정보를 고치고 저장하면 오늘의 추천에 보이는 내 프로필 카드도 함께 바뀌어요.</p>
+      </div>
+
+      <!-- 로그아웃 상태: 가입 안내 -->
+      <div class="card guest-invite" id="meGuestCard">
+        <p>회원가입하면 지금 적어 둔 내 사주를 <strong>내 프로필</strong>로 저장하고, 오늘의 추천 목록에 <strong>가입자</strong>로 함께 보여 줄 수 있어요.</p>
+        <button class="btn btn-primary" type="button" data-auth-open="signup">회원가입</button>
+        <button class="btn btn-ghost" type="button" data-auth-open="login">이미 계정이 있어요 · 로그인</button>
+      </div>
+
       <form class="card" id="meForm" novalidate>
         <label class="field">
           <span class="label">닉네임</span>
@@ -502,8 +571,20 @@ input[type="date"].input, input[type="time"].input { min-width: 0; }
             </select>
           </div>
         </label>
+        <label class="field only-auth" hidden>
+          <span class="label">동네 <span class="lbl-note">선택</span></span>
+          <input class="input" id="myArea" maxlength="30" autocomplete="off" placeholder="예: 서울 마포구 공덕동">
+        </label>
+        <label class="field only-auth" hidden>
+          <span class="label">하는 일 <span class="lbl-note">선택</span></span>
+          <input class="input" id="myJob" maxlength="30" autocomplete="off" placeholder="예: 공인중개사 14년">
+        </label>
+        <label class="field only-auth" hidden>
+          <span class="label">한 줄 소개 <span class="lbl-note">선택</span></span>
+          <textarea class="input" id="myBio" maxlength="100" rows="2" placeholder="예: 주말엔 한강 걷고 시장 구경 다녀옵니다."></textarea>
+        </label>
         <p class="form-err" id="meError" hidden></p>
-        <button class="btn btn-primary" type="submit">내 사주 확인하기</button>
+        <button class="btn btn-primary" type="submit" id="meSubmit">내 사주 확인하기</button>
       </form>
       <div id="meResult"></div>
     </div>
@@ -549,6 +630,100 @@ input[type="date"].input, input[type="time"].input { min-width: 0; }
   <!-- 궁합 대시보드 결과 -->
   <section id="screen-result" class="screen" hidden>
     <div class="wrap" id="resultRoot"></div>
+  </section>
+
+  <!-- 로그인 · 회원가입 -->
+  <section id="screen-auth" class="screen" hidden>
+    <div class="wrap">
+      <button class="back-btn" type="button" id="authBack">← 돌아가기</button>
+      <h2 class="sec-title" id="authTitle">로그인</h2>
+      <p class="sec-sub" id="authSub">가입한 이메일과 비밀번호를 넣어 주세요.</p>
+      <div class="auth-switch" role="group" aria-label="로그인 또는 회원가입">
+        <button class="auth-tab" type="button" data-auth-mode="login" aria-pressed="true">로그인</button>
+        <button class="auth-tab" type="button" data-auth-mode="signup" aria-pressed="false">회원가입</button>
+      </div>
+
+      <form class="card" id="loginForm" novalidate>
+        <label class="field">
+          <span class="label">이메일</span>
+          <input class="input" type="email" id="loginEmail" autocomplete="email" inputmode="email" placeholder="예: terry@example.com">
+        </label>
+        <label class="field">
+          <span class="label">비밀번호</span>
+          <input class="input" type="password" id="loginPw" autocomplete="current-password" placeholder="비밀번호">
+        </label>
+        <p class="form-err" id="loginError" hidden></p>
+        <button class="btn btn-primary" type="submit" id="loginSubmit">로그인</button>
+      </form>
+
+      <form class="card" id="signupForm" hidden novalidate>
+        <h3 class="signup-step">1. 계정 만들기</h3>
+        <label class="field">
+          <span class="label">이메일</span>
+          <input class="input" type="email" id="suEmail" autocomplete="email" inputmode="email" placeholder="예: terry@example.com">
+        </label>
+        <label class="field">
+          <span class="label">비밀번호 <span class="lbl-note">6자 이상</span></span>
+          <input class="input" type="password" id="suPw" autocomplete="new-password" placeholder="비밀번호">
+        </label>
+        <label class="field">
+          <span class="label">비밀번호 확인</span>
+          <input class="input" type="password" id="suPw2" autocomplete="new-password" placeholder="비밀번호 한 번 더">
+        </label>
+
+        <h3 class="signup-step">2. 내 사주 정보 <span class="quiet-note">가입하면 내 프로필로 저장되고 추천 목록에 보여요</span></h3>
+        <label class="field">
+          <span class="label">닉네임</span>
+          <input class="input" id="suNick" maxlength="12" autocomplete="off" placeholder="닉네임">
+        </label>
+        <fieldset class="field">
+          <legend class="label">성별</legend>
+          <div class="seg">
+            <label><input type="radio" name="suGender" value="남"><span>남성</span></label>
+            <label><input type="radio" name="suGender" value="여"><span>여성</span></label>
+          </div>
+        </fieldset>
+        <label class="field">
+          <span class="label">생년월일 <span class="lbl-note">양력</span></span>
+          <input class="input" type="date" id="suDate" min="1900-01-01">
+        </label>
+        <div class="field">
+          <span class="label">태어난 시각</span>
+          <div class="time-row">
+            <input class="input" type="time" id="suTime" aria-label="태어난 시각">
+            <label class="check"><input type="checkbox" id="suTimeUnknown"><span>시각 모름</span></label>
+          </div>
+        </div>
+        <label class="field">
+          <span class="label">지역</span>
+          <div class="select-wrap">
+            <select class="input select" id="suRegion">
+              <option value="서울">서울</option>
+              <option value="춘천">춘천</option>
+              <option value="수도권">수도권</option>
+            </select>
+          </div>
+        </label>
+        <label class="field">
+          <span class="label">동네 <span class="lbl-note">선택</span></span>
+          <input class="input" id="suArea" maxlength="30" autocomplete="off" placeholder="예: 서울 마포구 공덕동">
+        </label>
+        <label class="field">
+          <span class="label">하는 일 <span class="lbl-note">선택</span></span>
+          <input class="input" id="suJob" maxlength="30" autocomplete="off" placeholder="예: 공인중개사 14년">
+        </label>
+        <label class="field">
+          <span class="label">한 줄 소개 <span class="lbl-note">선택</span></span>
+          <textarea class="input" id="suBio" maxlength="100" rows="2" placeholder="예: 주말엔 한강 걷고 시장 구경 다녀옵니다."></textarea>
+        </label>
+        <p class="form-err" id="signupError" hidden></p>
+        <button class="btn btn-primary" type="submit" id="signupSubmit">가입하고 내 프로필 저장</button>
+      </form>
+
+      <div class="card tip-card">
+        <p>1단계 준비 중인 모습이에요. 지금은 가입 정보가 <strong>이 브라우저에만</strong> 저장돼요. 다른 기기에서 로그인하는 기능은 서버를 붙이는 2단계에서 열려요.</p>
+      </div>
+    </div>
   </section>
 
   <!-- 이용권 -->
@@ -886,11 +1061,13 @@ const RAW_PROFILES = [
   { id: 'p9', name: '최강훈', gender: '남', date: '1969-06-22', time: '', unknown: true,  region: '춘천', area: '춘천 후평동', job: '자동차 정비소 운영', bio: '정비소를 20년째 굴리고 있어요. 배드민턴과 낚시, 자전거를 좋아합니다.' },
   { id: 'p10', name: '김혜련', gender: '여', date: '1976-07-14', time: '11:40', unknown: false, region: '수도권', area: '경기 성남시 분당구', job: '간호사 24년차', bio: '사람 챙기길 좋아해요. 베란다 텃밭과 드라마, 저녁 산책이 낙입니다.' }
 ];
-const PROFILES = RAW_PROFILES.map(p => Object.assign({}, p, { saju: computeSaju(p.date, p.time, p.unknown) }));
+/* 샘플 프로필: 가상 인물 — 실제 가입자 프로필과 합쳐서 추천 목록에 쓰되 sample:true 로 표시한다 */
+const SAMPLE_PROFILES = RAW_PROFILES.map(p => Object.assign({}, p, { sample: true, saju: computeSaju(p.date, p.time, p.unknown) }));
 
 /* ============================================================
    저장소 · 상태
-   필드마다 localStorage 키를 따로 둔다. 페이지가 열릴 때 저장값을 덮어쓰지 않는다.
+   - 게스트 '내 사주' 값은 기존처럼 필드마다 my.* 키를 따로 둔다. 페이지가 열릴 때 저장값을 덮어쓰지 않는다.
+   - 가입 계정·세션·가입자 프로필은 아래 Store가 맡는다. 화면 코드는 Store만 부른다.
    ============================================================ */
 const ME_DEFAULTS = {
   nick: '테리',
@@ -909,15 +1086,238 @@ function lsGet(key, fallback) {
 function lsSet(key, value) {
   try { localStorage.setItem(key, value); } catch (e) {}
 }
-function getMy() {
+function lsDel(key) { try { localStorage.removeItem(key); } catch (e) {} }
+
+/* 내 사주 프로필 모양을 한 곳에서 정리한다 (게스트·가입자 공통)
+   { nick, gender, date, time, timeUnknown(bool), region, area, job, bio } */
+function normalizeProfile(p) {
+  p = p || {};
   return {
-    nick: (lsGet('my.nick', ME_DEFAULTS.nick) || '').trim(),
+    nick: String(p.nick == null ? '' : p.nick).trim().slice(0, 12),
+    gender: p.gender === '여' ? '여' : '남',
+    date: /^\d{4}-\d{2}-\d{2}$/.test(p.date || '') ? p.date : '',
+    time: /^\d{2}:\d{2}$/.test(p.time || '') ? p.time : '',
+    timeUnknown: p.timeUnknown === true || p.timeUnknown === '1' || p.timeUnknown === 1,
+    region: ['서울', '춘천', '수도권', '전체'].includes(p.region) ? p.region : '서울',
+    area: String(p.area == null ? '' : p.area).trim().slice(0, 30),
+    job: String(p.job == null ? '' : p.job).trim().slice(0, 30),
+    bio: String(p.bio == null ? '' : p.bio).trim().slice(0, 100)
+  };
+}
+function readGuestProfile() {
+  return normalizeProfile({
+    nick: lsGet('my.nick', ME_DEFAULTS.nick),
     gender: lsGet('my.gender', ME_DEFAULTS.gender),
     date: lsGet('my.date', ME_DEFAULTS.date),
     time: lsGet('my.time', ME_DEFAULTS.time),
     timeUnknown: lsGet('my.timeUnknown', ME_DEFAULTS.timeUnknown) === '1',
-    region: lsGet('my.region', ME_DEFAULTS.region)
+    region: lsGet('my.region', ME_DEFAULTS.region),
+    area: lsGet('my.area', ''),
+    job: lsGet('my.job', ''),
+    bio: lsGet('my.bio', '')
+  });
+}
+function writeGuestProfile(p) {
+  lsSet('my.nick', p.nick); lsSet('my.gender', p.gender);
+  lsSet('my.date', p.date); lsSet('my.time', p.time);
+  lsSet('my.timeUnknown', p.timeUnknown ? '1' : '0');
+  lsSet('my.region', p.region);
+  lsSet('my.area', p.area); lsSet('my.job', p.job); lsSet('my.bio', p.bio);
+}
+
+/* ============================================================
+   Store — 저장 계층 (지금은 브라우저 localStorage 어댑터)
+   ------------------------------------------------------------------
+   ★ 서버 연결 지점 (2단계)
+     화면 코드는 Store의 async 함수만 호출한다. 서버가 생기면 Store 안의 각 함수 본문을
+     fetch('/api/...') 호출로 바꿔 끼우면 되고, 화면 쪽 코드는 그대로 둔다.
+       · Store.auth.signUp / signIn / signOut / currentUser  → 회원가입·로그인·세션
+       · Store.load.profiles()    → 추천 목록 (샘플 10명 + 실제 가입자 프로필)
+       · Store.load.myProfile()   → 내 사주 프로필 (로그인 사용자 또는 게스트)
+       · Store.save.myProfile(p)  → 내 사주 프로필 저장
+     모든 함수는 async이며, 지금은 서버가 없어 데이터가 이 브라우저(localStorage)에만 남는다.
+   ============================================================ */
+const Store = (() => {
+  const K_USERS = 'saju.users.v1';     // 가입 계정 목록
+  const K_SESSION = 'saju.session.v1'; // 로그인 세션 (세션 유지는 localStorage)
+
+  function jget(key, fallback) {
+    try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+    catch (e) { return fallback; }
+  }
+  function jset(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
+  }
+
+  /* ----- 비밀번호 해시 (최소한의 장치일 뿐, 진짜 보안이 아니다) -----
+     지금은 서버가 없어 계정이 브라우저 localStorage에만 있다. 이 브라우저를 쓰는 사람은
+     누구든 저장된 값을 읽을 수 있고, 오프라인에서 비밀번호를 대입해 볼 수도 있다.
+     그래도 평문 저장은 피하려고 사용자마다 다른 소금값(salt) + SHA-256 해시로 남긴다.
+     ★ 2단계 서버 연결 시: 비밀번호 검증은 서버에서 bcrypt/argon2 같은 느린 해시로 하고
+       브라우저에는 세션 토큰만 둔다. 이 클라이언트 해시를 서버 인증에 쓰지 않는다. */
+  function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+  function sha256Hex(str) {
+    const K = [
+      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    ];
+    const bytes = new TextEncoder().encode(str);
+    const len = bytes.length;
+    const blocks = Math.ceil((len + 9) / 64);
+    const buf = new Uint8Array(blocks * 64);
+    buf.set(bytes); buf[len] = 0x80;
+    const dv = new DataView(buf.buffer);
+    const bits = len * 8;
+    dv.setUint32(buf.length - 8, Math.floor(bits / 0x100000000));
+    dv.setUint32(buf.length - 4, bits >>> 0);
+    const w = new Uint32Array(64);
+    let H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    for (let b = 0; b < blocks; b++) {
+      for (let t = 0; t < 16; t++) w[t] = dv.getUint32(b * 64 + t * 4);
+      for (let t = 16; t < 64; t++) {
+        const s0 = (rotr(w[t - 15], 7) ^ rotr(w[t - 15], 18) ^ (w[t - 15] >>> 3)) >>> 0;
+        const s1 = (rotr(w[t - 2], 17) ^ rotr(w[t - 2], 19) ^ (w[t - 2] >>> 10)) >>> 0;
+        w[t] = (w[t - 16] + s0 + w[t - 7] + s1) >>> 0;
+      }
+      let a = H[0], bb = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (let t = 0; t < 64; t++) {
+        const S1 = (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) >>> 0;
+        const ch = ((e & f) ^ (~e & g)) >>> 0;
+        const t1 = (h + S1 + ch + K[t] + w[t]) >>> 0;
+        const S0 = (rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) >>> 0;
+        const maj = ((a & bb) ^ (a & c) ^ (bb & c)) >>> 0;
+        const t2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0;
+        d = c; c = bb; bb = a; a = (t1 + t2) >>> 0;
+      }
+      H = [(H[0] + a) >>> 0, (H[1] + bb) >>> 0, (H[2] + c) >>> 0, (H[3] + d) >>> 0,
+           (H[4] + e) >>> 0, (H[5] + f) >>> 0, (H[6] + g) >>> 0, (H[7] + h) >>> 0];
+    }
+    return H.map(x => x.toString(16).padStart(8, '0')).join('');
+  }
+  function makeSalt() {
+    const a = new Uint8Array(12);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+    else for (let i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256);
+    return Array.from(a, x => x.toString(16).padStart(2, '0')).join('');
+  }
+  function hashPassword(pw, salt) { return 'v1$' + salt + '$' + sha256Hex(salt + ':' + String(pw)); }
+
+  async function readUsers() { const u = jget(K_USERS, []); return Array.isArray(u) ? u : []; }
+  async function writeUsers(list) { return jset(K_USERS, list); }
+  async function readSession() { return jget(K_SESSION, null); }
+  async function writeSession(s) { if (s) jset(K_SESSION, s); else lsDel(K_SESSION); }
+  function publicUser(u) {
+    return u ? { id: u.id, email: u.email, createdAt: u.createdAt, profile: normalizeProfile(u.profile) } : null;
+  }
+  async function findSessionUser() {
+    const sess = await readSession();
+    if (!sess || !sess.userId) return null;
+    const users = await readUsers();
+    const u = users.find(x => x.id === sess.userId);
+    if (!u) { await writeSession(null); return null; }
+    return u;
+  }
+
+  return {
+    auth: {
+      // ★ 서버 연결 지점: POST /api/auth/signup — 성공하면 세션 쿠키/토큰을 받는다
+      async signUp({ email, password, profile }) {
+        const em = String(email || '').trim();
+        const emKey = em.toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return { ok: false, error: '이메일 주소를 다시 확인해 주세요.' };
+        if (String(password || '').length < 6) return { ok: false, error: '비밀번호는 6자 이상으로 정해 주세요.' };
+        const users = await readUsers();
+        if (users.some(u => u.emailKey === emKey)) return { ok: false, error: '이미 가입된 이메일이에요. 로그인해 주세요.' };
+        const salt = makeSalt();
+        const user = {
+          id: 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+          email: em, emailKey: emKey, salt,
+          passHash: hashPassword(password, salt),   // 평문 비밀번호는 저장하지 않는다
+          createdAt: new Date().toISOString(),
+          profile: normalizeProfile(profile)
+        };
+        users.push(user);
+        if (!(await writeUsers(users))) return { ok: false, error: '이 브라우저에 저장하지 못했어요. 저장 공간을 확인해 주세요.' };
+        await writeSession({ userId: user.id, email: user.email, issuedAt: Date.now() });
+        return { ok: true, user: publicUser(user) };
+      },
+      // ★ 서버 연결 지점: POST /api/auth/login
+      async signIn({ email, password }) {
+        const emKey = String(email || '').trim().toLowerCase();
+        if (!emKey) return { ok: false, error: '이메일을 넣어 주세요.' };
+        if (!password) return { ok: false, error: '비밀번호를 넣어 주세요.' };
+        const users = await readUsers();
+        const u = users.find(x => x.emailKey === emKey);
+        if (!u) return { ok: false, error: '이 이메일로 가입한 계정이 없어요.' };
+        if (u.passHash !== hashPassword(password, u.salt)) return { ok: false, error: '비밀번호가 맞지 않아요.' };
+        await writeSession({ userId: u.id, email: u.email, issuedAt: Date.now() });
+        return { ok: true, user: publicUser(u) };
+      },
+      // ★ 서버 연결 지점: POST /api/auth/logout
+      async signOut() { await writeSession(null); return { ok: true }; },
+      // ★ 서버 연결 지점: GET /api/auth/me (세션 쿠키·토큰 확인)
+      async currentUser() { return publicUser(await findSessionUser()); }
+    },
+    load: {
+      // ★ 서버 연결 지점: GET /api/profiles → 샘플 + 실제 가입자 프로필 배열
+      async profiles() {
+        const users = await readUsers();
+        const real = users.map(u => {
+          const pr = normalizeProfile(u.profile);
+          const saju = computeSaju(pr.date, pr.time, pr.timeUnknown);
+          if (!saju) return null;
+          return {
+            id: 'u:' + u.id, ownerId: u.id, sample: false,
+            name: pr.nick || '회원', gender: pr.gender, date: pr.date, time: pr.time,
+            unknown: pr.timeUnknown, region: pr.region, area: pr.area, job: pr.job, bio: pr.bio,
+            saju
+          };
+        }).filter(Boolean);
+        return SAMPLE_PROFILES.concat(real);
+      },
+      // ★ 서버 연결 지점: GET /api/me/profile (비로그인 시 null → 게스트 값 사용)
+      async myProfile() {
+        const u = publicUser(await findSessionUser());
+        if (u) return { user: u, profile: u.profile };
+        return { user: null, profile: readGuestProfile() };
+      }
+    },
+    save: {
+      // ★ 서버 연결 지점: PUT /api/me/profile (로그인) / 게스트는 이 브라우저에만 저장
+      async myProfile(profile) {
+        const p = normalizeProfile(profile);
+        const sess = await readSession();
+        if (sess && sess.userId) {
+          const users = await readUsers();
+          const i = users.findIndex(x => x.id === sess.userId);
+          if (i >= 0) {
+            users[i].profile = p;
+            const ok = await writeUsers(users);
+            return ok ? { ok: true, user: publicUser(users[i]) } : { ok: false, error: '저장하지 못했어요.' };
+          }
+        }
+        writeGuestProfile(p);   // 게스트: 기존처럼 my.* 키에 저장
+        return { ok: true, user: null };
+      }
+    }
   };
+})();
+
+/* 화면이 읽는 메모리 상태 — 저장은 위 Store의 async 함수로만 한다 */
+const state = {
+  user: null,      // 로그인한 사용자 {id, email, profile} 또는 null(게스트)
+  my: null,        // 지금 화면이 쓰는 내 사주 프로필 (로그인 사용자 또는 게스트)
+  profiles: []     // 오늘의 추천 목록 = 샘플 10명(sample:true) + 실제 가입자
+};
+function getMy() {
+  return state.my || normalizeProfile({ nick: '', date: '' });
 }
 function getOther() {
   return {
@@ -936,8 +1336,18 @@ function activeRegion() {
 }
 function setActiveRegion(r) { try { sessionStorage.setItem('ui.region', r); } catch (e) {} }
 
+/* Store에서 메모리 상태로 다시 불러온다 — 시작할 때와 가입·로그인·로그아웃 뒤에 부른다 */
+async function refreshStore() {
+  const cu = await Store.auth.currentUser();
+  state.user = cu;
+  state.my = cu ? cu.profile : (await Store.load.myProfile()).profile;
+  state.profiles = await Store.load.profiles();
+  renderAcctBar();
+}
+
 let currentMatch = null;   // { other: {nick, gender, saju}, source: 'home'|'match' }
 let lastTab = 'home';
+let currentScreen = 'home';
 
 /* ============================================================
    화면 도구
@@ -957,14 +1367,104 @@ function toast(msg) {
 }
 function showTab(name, opts) {
   opts = opts || {};
-  const ids = { home: 'screen-home', me: 'screen-me', match: 'screen-match', pay: 'screen-pay', result: 'screen-result' };
+  const ids = { home: 'screen-home', me: 'screen-me', match: 'screen-match', pay: 'screen-pay', result: 'screen-result', auth: 'screen-auth' };
   if (!ids[name]) name = 'home';
-  if (name !== 'result' && !opts.keepLast) lastTab = name;
+  const chrome = name === 'result' || name === 'auth';   // 탭이 아닌 화면(결과·로그인)
+  if (!chrome && !opts.keepLast) lastTab = name;
+  currentScreen = name;
   $$('.screen').forEach(s => { s.hidden = true; });
   $('#' + ids[name]).hidden = false;
-  $$('.tab').forEach(t => t.setAttribute('aria-pressed', t.dataset.tab === (name === 'result' ? lastTab : name) ? 'true' : 'false'));
-  try { sessionStorage.setItem('ui.tab', name); } catch (e) {}
+  const pressed = chrome ? lastTab : name;
+  $$('.tab').forEach(t => t.setAttribute('aria-pressed', t.dataset.tab === pressed ? 'true' : 'false'));
+  try { sessionStorage.setItem('ui.tab', pressed); } catch (e) {}
   window.scrollTo(0, 0);
+}
+
+/* ---------- 계정 표시줄 (머리말 아래) ---------- */
+function renderAcctBar() {
+  const bar = $('#acctBar');
+  if (!bar) return;
+  if (state.user) {
+    bar.innerHTML =
+      '<span class="acct-who"><strong>' + esc(state.user.profile.nick || '회원') + '</strong>님 로그인됨</span>' +
+      '<span class="acct-btns">' +
+        '<button class="btn-mini" type="button" data-goto="me">내 프로필</button>' +
+        '<button class="btn-mini" type="button" data-auth-action="logout">로그아웃</button>' +
+      '</span>';
+  } else {
+    bar.innerHTML =
+      '<span class="acct-who">게스트로 둘러보는 중</span>' +
+      '<span class="acct-btns">' +
+        '<button class="btn-mini" type="button" data-auth-open="login">로그인</button>' +
+        '<button class="btn-mini btn-mini-key" type="button" data-auth-open="signup">회원가입</button>' +
+      '</span>';
+  }
+}
+
+/* ---------- 로그인 · 회원가입 화면 ---------- */
+let authMode = 'login';
+function openAuth(mode) {
+  authMode = mode === 'signup' ? 'signup' : 'login';
+  renderAuth();
+  showTab('auth');
+}
+function showFormErr(sel, msg) {
+  const el = $(sel);
+  if (!el) return;
+  el.textContent = msg || '';
+  el.hidden = !msg;
+}
+function renderAuth() {
+  const isSignup = authMode === 'signup';
+  $('#authTitle').textContent = isSignup ? '회원가입' : '로그인';
+  $('#authSub').textContent = isSignup
+    ? '이메일과 비밀번호로 계정을 만들고, 내 사주 정보를 넣으면 내 프로필이 추천 목록에 함께 보여요.'
+    : '가입한 이메일과 비밀번호를 넣어 주세요.';
+  $$('.auth-tab').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.authMode === 'signup') === isSignup)));
+  $('#loginForm').hidden = isSignup;
+  $('#signupForm').hidden = !isSignup;
+  showFormErr('#loginError', '');
+  showFormErr('#signupError', '');
+  if (isSignup) prefillSignupForm();
+  else { $('#loginEmail').value = ''; $('#loginPw').value = ''; }
+}
+function prefillSignupForm() {
+  // 게스트 '내 사주' 탭에 적어 둔 값을 불러와 채워 준다 (고쳐도 됨)
+  const g = getMy();
+  $('#suEmail').value = '';
+  $('#suPw').value = '';
+  $('#suPw2').value = '';
+  $('#suNick').value = g.nick;
+  $$('input[name="suGender"]').forEach(r => { r.checked = (r.value === g.gender); });
+  $('#suDate').value = g.date;
+  $('#suDate').max = new Date().toISOString().slice(0, 10);
+  $('#suTime').value = g.time;
+  $('#suTimeUnknown').checked = g.timeUnknown;
+  $('#suTime').disabled = g.timeUnknown;
+  $('#suRegion').value = ['서울', '춘천', '수도권'].includes(g.region) ? g.region : '서울';
+  $('#suArea').value = g.area;
+  $('#suJob').value = g.job;
+  $('#suBio').value = g.bio;
+}
+async function afterAuth(user, welcome) {
+  sessionStorage.removeItem('ui.region');   // 골라 둔 지역 칩을 지우고 내 지역을 따른다
+  await refreshStore();
+  syncMeForm();
+  syncOtherForm();
+  renderMeResult();
+  renderHome();
+  showTab('home');
+  toast((user.profile.nick || '회원') + welcome);
+}
+async function doLogout() {
+  await Store.auth.signOut();
+  sessionStorage.removeItem('ui.region');
+  await refreshStore();
+  syncMeForm();
+  syncOtherForm();
+  renderMeResult();
+  if (currentScreen === 'home') renderHome();
+  toast('로그아웃했어요. 게스트로 둘러봐요');
 }
 
 /* ---------- 내 사주 카드 ---------- */
@@ -1064,9 +1564,10 @@ function renderHome() {
       '<button class="btn-mini" type="button" data-goto="me">넣기</button>';
   }
 
-  // 지역 칩 (개수 포함)
-  const counts = { '전체': PROFILES.length, '서울': 0, '춘천': 0, '수도권': 0 };
-  PROFILES.forEach(p => { counts[p.region]++; });
+  // 지역 칩 (개수 포함) — 샘플 10명 + 실제 가입자 프로필을 합친 목록 기준
+  const profiles = state.profiles;
+  const counts = { '전체': profiles.length, '서울': 0, '춘천': 0, '수도권': 0 };
+  profiles.forEach(p => { if (counts[p.region] != null) counts[p.region]++; });
   const cur = activeRegion();
   const chipDefs = ['전체'].concat(REGIONS);
   $('#regionChips').innerHTML = chipDefs.map(r =>
@@ -1075,10 +1576,19 @@ function renderHome() {
   ).join('');
 
   // 목록
-  let list = PROFILES.filter(p => cur === '전체' || p.region === cur);
+  let list = profiles.filter(p => cur === '전체' || p.region === cur);
   if (mySaju) {
-    list = list.map(p => ({ p: p, score: computeMatch(mySaju, p.saju).score }));
-    list.sort((a, b) => b.score - a.score);
+    list = list.map(p => {
+      const mine = !p.sample && state.user && p.ownerId === state.user.id;
+      // 내 프로필 카드는 궁합 점수 없이 맨 위에 둔다
+      return { p: p, score: mine ? null : computeMatch(mySaju, p.saju).score };
+    });
+    list.sort((a, b) => {
+      if (a.score == null && b.score == null) return 0;
+      if (a.score == null) return -1;
+      if (b.score == null) return 1;
+      return b.score - a.score;
+    });
   } else {
     list = list.map(p => ({ p: p, score: null }));
   }
@@ -1090,11 +1600,17 @@ function renderHome() {
   listEl.innerHTML = list.map(({ p, score }) => {
     const s = p.saju;
     const age = ageOf(p.date);
-    return '<button class="profile-card" type="button" data-pid="' + p.id + '">' +
-      '<span class="pc-top"><span class="pc-name">' + esc(p.name) + '</span>' +
+    const mine = !p.sample && state.user && p.ownerId === state.user.id;
+    // 프로필 출처 표시: 샘플은 늘 '샘플', 실제 가입자는 '가입자' 또는 '내 프로필'
+    const tag = p.sample ? '<span class="tag tag-sample">샘플</span>'
+      : mine ? '<span class="tag tag-mine">내 프로필</span>'
+      : '<span class="tag tag-real">가입자</span>';
+    const sub = [p.area, p.job].filter(Boolean).join(' · ');
+    return '<button class="profile-card' + (mine ? ' is-mine' : '') + '" type="button" data-pid="' + esc(p.id) + '">' +
+      '<span class="pc-top"><span class="pc-name">' + esc(p.name) + ' ' + tag + '</span>' +
       '<span class="pc-meta">' + p.gender + ' · 만 ' + age + '세</span></span>' +
-      '<span class="pc-sub">' + esc(p.area) + ' · ' + esc(p.job) + '</span>' +
-      '<span class="pc-bio">' + esc(p.bio) + '</span>' +
+      (sub ? '<span class="pc-sub">' + esc(sub) + '</span>' : '') +
+      (p.bio ? '<span class="pc-bio">' + esc(p.bio) + '</span>' : '') +
       '<span class="pc-foot">' +
         '<span class="pc-saju">일주 <span class="hanja">' + gzStr(s.dayP) + '</span> · ' + s.zodiac + '띠</span>' +
         (score != null ? '<span class="score-chip">궁합 ' + score + '점</span>' : '') +
@@ -1273,8 +1789,16 @@ function renderResult() {
 }
 
 function openProfile(pid) {
-  const p = PROFILES.find(x => x.id === pid);
+  const p = state.profiles.find(x => x.id === pid);
   if (!p) return;
+  if (!p.sample && state.user && p.ownerId === state.user.id) {
+    // 내 프로필 카드는 궁합 대상이 아니라 내 사주 화면으로 안내
+    toast('내 프로필이에요. 내 사주 탭에서 고칠 수 있어요.');
+    syncMeForm();
+    renderMeResult();
+    showTab('me');
+    return;
+  }
   const my = getMy();
   const mySaju = computeSaju(my.date, my.time, my.timeUnknown);
   if (!mySaju) {
@@ -1290,15 +1814,57 @@ function openProfile(pid) {
 /* ---------- 폼 동기화 ---------- */
 function syncMeForm() {
   const my = getMy();
-  $('#myNick').value = my.nick === ME_DEFAULTS.nick && lsGet('my.nick', null) === null ? ME_DEFAULTS.nick : my.nick;
+  const logged = !!state.user;
+  $('#myNick').value = my.nick;
   $$('input[name="myGender"]').forEach(r => { r.checked = (r.value === my.gender); });
   $('#myDate').value = my.date;
   $('#myTime').value = my.time;
   $('#myTimeUnknown').checked = my.timeUnknown;
   $('#myTime').disabled = my.timeUnknown;
   $('#myRegion').value = my.region;
+  $('#myArea').value = my.area || '';
+  $('#myJob').value = my.job || '';
+  $('#myBio').value = my.bio || '';
   $('#myDate').max = new Date().toISOString().slice(0, 10);
   $('#meError').hidden = true;
+  // 로그인 상태에 따라 화면 문구와 카드, 선택 입력칸을 바꾼다
+  $('#meTitle').textContent = logged ? '내 프로필' : '내 사주';
+  $('#meSub').textContent = logged
+    ? '저장된 내 사주 정보를 불러왔어요. 고치고 저장하면 오늘의 추천에 보이는 내 프로필도 바뀌어요.'
+    : '양력 생년월일만 지원해요. 음력 입력은 아직 없어요.';
+  $('#meSubmit').textContent = logged ? '내 프로필 저장하기' : '내 사주 확인하기';
+  $('#meAccountCard').hidden = !logged;
+  $('#meGuestCard').hidden = logged;
+  $$('#meForm .only-auth').forEach(el => { el.hidden = !logged; });
+  if (logged) {
+    $('#meAccountNick').textContent = state.user.profile.nick || '회원';
+    $('#meAccountEmail').textContent = state.user.email;
+  }
+}
+
+/* 내 사주 폼 → 프로필 객체 → Store 저장. 타이핑·변경 때마다 저장하고, 제출 버튼도 같은 길을 쓴다 */
+function readMeForm() {
+  return normalizeProfile({
+    nick: $('#myNick').value,
+    gender: ($('input[name="myGender"]:checked') || {}).value || '',
+    date: $('#myDate').value,
+    time: $('#myTime').value,
+    timeUnknown: $('#myTimeUnknown').checked,
+    region: $('#myRegion').value,
+    area: $('#myArea').value,
+    job: $('#myJob').value,
+    bio: $('#myBio').value
+  });
+}
+async function applyMeForm() {
+  const p = readMeForm();
+  state.my = p;                 // 화면 미리보기에는 바로 반영
+  const res = await Store.save.myProfile(p);
+  if (res.ok && res.user) state.my = res.user.profile;
+  state.profiles = await Store.load.profiles();   // 추천 목록의 내 프로필 카드도 갱신
+  renderMeResult();
+  renderHome();
+  return res;
 }
 function syncOtherForm() {
   const o = getOther();
@@ -1321,17 +1887,34 @@ $('#tabs').addEventListener('click', e => {
   const b = e.target.closest('.tab');
   if (!b) return;
   const name = b.dataset.tab;
-  if (name === 'me') syncMeForm();
+  if (name === 'me') { syncMeForm(); renderMeResult(); }
   if (name === 'match') syncOtherForm();
   if (name === 'home') renderHome();
   showTab(name);
 });
-// 위임 클릭: 홈 요약 버튼, 뒤로, 지역 칩, 프로필 카드, 결제 버튼
+// 위임 클릭: 계정 바, 로그인 화면, 홈 요약 버튼, 뒤로, 지역 칩, 프로필 카드, 결제 버튼
 document.addEventListener('click', e => {
+  const authOpen = e.target.closest('[data-auth-open]');
+  if (authOpen) { openAuth(authOpen.dataset.authOpen); return; }
+  const authAction = e.target.closest('[data-auth-action="logout"]');
+  if (authAction) { doLogout(); return; }
+  const authTab = e.target.closest('.auth-tab[data-auth-mode]');
+  if (authTab) {
+    authMode = authTab.dataset.authMode === 'signup' ? 'signup' : 'login';
+    renderAuth();
+    return;
+  }
+  if (e.target.closest('#authBack')) {
+    if (lastTab === 'match') syncOtherForm();
+    if (lastTab === 'home') renderHome();
+    if (lastTab === 'me') { syncMeForm(); renderMeResult(); }
+    showTab(lastTab, { keepLast: true });
+    return;
+  }
   const goto = e.target.closest('[data-goto]');
   if (goto) {
     const t = goto.dataset.goto;
-    if (t === 'me') syncMeForm();
+    if (t === 'me') { syncMeForm(); renderMeResult(); }
     if (t === 'home') renderHome();
     showTab(t);
     return;
@@ -1361,28 +1944,27 @@ document.addEventListener('click', e => {
   }
 });
 
-// ----- 내 사주 폼 -----
-$('#myNick').addEventListener('input', e => { lsSet('my.nick', e.target.value); renderMeResult(); });
+// ----- 내 사주(로그인하면 내 프로필) 폼 -----
+// 입력·변경 때마다 Store.save.myProfile 로 저장한다 (게스트는 my.* 키, 가입자는 계정 프로필)
+$('#myNick').addEventListener('input', () => { applyMeForm(); });
 $$('input[name="myGender"]').forEach(r => r.addEventListener('change', () => {
-  if (r.checked) { lsSet('my.gender', r.value); renderMeResult(); }
+  if (r.checked) applyMeForm();
 }));
-$('#myDate').addEventListener('change', e => { lsSet('my.date', e.target.value); renderMeResult(); });
-$('#myTime').addEventListener('change', e => { lsSet('my.time', e.target.value); renderMeResult(); });
+$('#myDate').addEventListener('change', () => { applyMeForm(); });
+$('#myTime').addEventListener('change', () => { applyMeForm(); });
 $('#myTimeUnknown').addEventListener('change', e => {
-  lsSet('my.timeUnknown', e.target.checked ? '1' : '0');
   $('#myTime').disabled = e.target.checked;
-  renderMeResult();
+  applyMeForm();
 });
 $('#myRegion').addEventListener('change', e => {
-  lsSet('my.region', e.target.value);
   setActiveRegion(e.target.value);   // 추천도 내 지역 기준으로 바뀐다
-  renderMeResult();
-  renderHome();
+  applyMeForm();
 });
-$('#meForm').addEventListener('submit', e => {
+['#myArea', '#myJob', '#myBio'].forEach(sel => $(sel).addEventListener('input', () => { applyMeForm(); }));
+$('#meForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const my = getMy();
-  const s = computeSaju(my.date, my.time, my.timeUnknown);
+  const p = readMeForm();
+  const s = computeSaju(p.date, p.time, p.timeUnknown);
   const err = $('#meError');
   if (!s) {
     err.textContent = '생년월일을 양력으로 넣어 주세요.';
@@ -1390,13 +1972,81 @@ $('#meForm').addEventListener('submit', e => {
     $('#myDate').focus();
     return;
   }
+  if (state.user && !p.nick) {
+    err.textContent = '닉네임을 넣어 주세요.';
+    err.hidden = false;
+    $('#myNick').focus();
+    return;
+  }
   err.hidden = true;
-  renderMeResult();
-  renderHome();
-  toast('내 사주를 확인했어요');
+  const res = await applyMeForm();
+  if (!res.ok) {
+    err.textContent = res.error || '저장하지 못했어요.';
+    err.hidden = false;
+    return;
+  }
+  toast(state.user ? '내 프로필을 저장했어요' : '내 사주를 확인했어요');
   const card = $('#meResult .me-card');
   if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
+
+// ----- 로그인 · 회원가입 폼 -----
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = $('#loginEmail').value.trim();
+  const pw = $('#loginPw').value;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showFormErr('#loginError', '이메일 주소를 다시 확인해 주세요.'); $('#loginEmail').focus(); return; }
+  if (!pw) { showFormErr('#loginError', '비밀번호를 넣어 주세요.'); $('#loginPw').focus(); return; }
+  showFormErr('#loginError', '');
+  const btn = $('#loginSubmit');
+  btn.disabled = true; btn.textContent = '로그인 중…';
+  const res = await Store.auth.signIn({ email, password: pw });
+  btn.disabled = false; btn.textContent = '로그인';
+  if (!res.ok) { showFormErr('#loginError', res.error); return; }
+  $('#loginPw').value = '';
+  await afterAuth(res.user, '님, 다시 오신 걸 환영해요');
+});
+$('#loginEmail').addEventListener('input', () => showFormErr('#loginError', ''));
+$('#loginPw').addEventListener('input', () => showFormErr('#loginError', ''));
+
+$('#suTimeUnknown').addEventListener('change', e => { $('#suTime').disabled = e.target.checked; });
+$('#signupForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = $('#suEmail').value.trim();
+  const pw = $('#suPw').value;
+  const pw2 = $('#suPw2').value;
+  const profile = normalizeProfile({
+    nick: $('#suNick').value,
+    gender: ($('input[name="suGender"]:checked') || {}).value || '',
+    date: $('#suDate').value,
+    time: $('#suTime').value,
+    timeUnknown: $('#suTimeUnknown').checked,
+    region: $('#suRegion').value,
+    area: $('#suArea').value,
+    job: $('#suJob').value,
+    bio: $('#suBio').value
+  });
+  let msg = '', focusSel = '';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg = '이메일 주소를 다시 확인해 주세요.'; focusSel = '#suEmail'; }
+  else if (pw.length < 6) { msg = '비밀번호는 6자 이상으로 정해 주세요.'; focusSel = '#suPw'; }
+  else if (pw !== pw2) { msg = '비밀번호가 서로 같지 않아요. 한 번 더 확인해 주세요.'; focusSel = '#suPw2'; }
+  else if (!profile.nick) { msg = '닉네임을 넣어 주세요.'; focusSel = '#suNick'; }
+  else if (!computeSaju(profile.date, profile.time, profile.timeUnknown)) { msg = '생년월일을 양력으로 넣어 주세요.'; focusSel = '#suDate'; }
+  if (msg) {
+    showFormErr('#signupError', msg);
+    if (focusSel) $(focusSel).focus();
+    return;
+  }
+  showFormErr('#signupError', '');
+  const btn = $('#signupSubmit');
+  btn.disabled = true; btn.textContent = '가입하는 중…';
+  const res = await Store.auth.signUp({ email, password: pw, profile });
+  btn.disabled = false; btn.textContent = '가입하고 내 프로필 저장';
+  if (!res.ok) { showFormErr('#signupError', res.error); return; }
+  $('#suPw').value = ''; $('#suPw2').value = '';
+  await afterAuth(res.user, '님, 가입 완료! 추천 목록에 내 프로필이 보여요');
+});
+['#suEmail', '#suPw', '#suPw2', '#suNick', '#suDate'].forEach(sel => $(sel).addEventListener('input', () => showFormErr('#signupError', '')));
 
 // ----- 궁합(상대 직접 입력) 폼 -----
 $('#otherNick').addEventListener('input', e => { lsSet('other.nick', e.target.value); });
@@ -1436,7 +2086,8 @@ $('#matchForm').addEventListener('submit', e => {
 /* ============================================================
    시작
    ============================================================ */
-(function init() {
+(async function init() {
+  await refreshStore();
   syncMeForm();
   syncOtherForm();
   renderMeResult();
