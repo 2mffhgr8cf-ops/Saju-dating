@@ -109,10 +109,29 @@ button { cursor: pointer; }
 .top {
   max-width: 600px; margin: 0 auto;
   padding: calc(16px + env(safe-area-inset-top)) 18px 4px;
-  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 10px;
 }
-.top h1 { margin: 0; font-family: Hahmlet, Georgia, serif; font-size: 26px; font-weight: 800; letter-spacing: -0.01em; }
-.tagline { margin: 0; font-size: 13.5px; color: var(--quiet); white-space: nowrap; }
+.top h1 { grid-column: 1; grid-row: 1; margin: 0; font-family: Hahmlet, Georgia, serif; font-size: 26px; font-weight: 800; letter-spacing: -0.01em; }
+.tagline { grid-column: 1 / -1; grid-row: 2; margin: 0; font-size: 13.5px; color: var(--quiet); white-space: nowrap; }
+.lang-switch { grid-column: 2; grid-row: 1; display: inline-flex; gap: 4px; justify-self: end; align-self: start; }
+.lang-btn {
+  min-height: 32px; padding: 0 9px; border-radius: 999px;
+  border: 1.5px solid var(--line); background: var(--card); color: var(--quiet);
+  font-size: 13px; font-weight: 700; line-height: 1; white-space: nowrap;
+  transition: transform .12s ease-out;
+}
+.lang-btn:active { transform: scale(.97); }
+.lang-btn[aria-pressed="true"] { background: var(--key); border-color: var(--on-key); color: var(--on-key); }
+/* 영어 화면은 글자가 길어서 좁은 칸의 폭과 글자 크기를 조금 조정한다 */
+html[lang="en"] .top h1 { font-size: clamp(19px, 5.6vw, 26px); line-height: 1.15; }
+html[lang="en"] .tagline { white-space: normal; }
+html[lang="en"] .tab { font-size: 14px; }
+html[lang="en"] .ebar-row { grid-template-columns: 76px 1fr 28px; }
+html[lang="en"] .cmp-row { grid-template-columns: 40px 1fr 84px 1fr; }
+html[lang="en"] .cmp-label { font-size: 11.5px; }
+html[lang="en"] .rel { font-size: 11.5px; padding: 2px 6px; }
+html[lang="en"] .zodiac-tag { font-size: 12.5px; padding: 4px 10px; }
+html[lang="en"] .check { white-space: normal; }
 .tabs {
   position: sticky; top: 0; z-index: 30;
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
@@ -489,102 +508,106 @@ textarea.input { min-height: 78px; padding: 12px 14px; resize: vertical; line-he
   </symbol>
 </svg>
 <header class="top">
-  <h1>사주 궁합</h1>
-  <p class="tagline">생년월일시로 보는 재미 궁합</p>
+  <h1 data-i18n="appTitle">사주 궁합</h1>
+  <p class="tagline" data-i18n="tagline">생년월일시로 보는 재미 궁합</p>
+  <div class="lang-switch" role="group" aria-label="언어 / Language">
+    <button class="lang-btn" type="button" data-lang="ko" aria-pressed="true">한국어</button>
+    <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
 </header>
 <div class="acct-bar" id="acctBar"></div>
-<nav class="tabs" id="tabs" aria-label="메뉴">
-  <button class="tab" type="button" data-tab="home" aria-pressed="true">추천</button>
-  <button class="tab" type="button" data-tab="me" aria-pressed="false">내 사주</button>
-  <button class="tab" type="button" data-tab="match" aria-pressed="false">궁합</button>
-  <button class="tab" type="button" data-tab="pay" aria-pressed="false">이용권</button>
+<nav class="tabs" id="tabs" aria-label="메뉴" data-i18n-aria="menuLabel">
+  <button class="tab" type="button" data-tab="home" aria-pressed="true" data-i18n="tabHome">추천</button>
+  <button class="tab" type="button" data-tab="me" aria-pressed="false" data-i18n="tabMe">내 사주</button>
+  <button class="tab" type="button" data-tab="match" aria-pressed="false" data-i18n="tabMatch">궁합</button>
+  <button class="tab" type="button" data-tab="pay" aria-pressed="false" data-i18n="tabPay">이용권</button>
 </nav>
 <main>
   <!-- 오늘의 추천 -->
   <section id="screen-home" class="screen">
     <div class="wrap">
-      <h2 class="sec-title">오늘의 추천</h2>
+      <h2 class="sec-title" data-i18n="homeTitle">오늘의 추천</h2>
       <p class="sec-sub" id="homeDate"></p>
       <div class="card my-strip" id="homeMy"></div>
-      <div class="chips" id="regionChips" role="group" aria-label="지역 선택"></div>
+      <div class="chips" id="regionChips" role="group" aria-label="지역 선택" data-i18n-aria="regionFilterLabel"></div>
       <div id="homeList"></div>
-      <p class="foot-note">'샘플' 표시가 붙은 프로필은 모두 가상의 인물이에요.<br>'가입자' 표시는 이 앱에 실제로 가입한 회원이에요.<br>사주 궁합은 재미로 보는 것이고, 절기 경계는 근사치예요.</p>
+      <p class="foot-note" data-i18n-html="homeFoot">'샘플' 표시가 붙은 프로필은 모두 가상의 인물이에요.<br>'가입자' 표시는 이 앱에 실제로 가입한 회원이에요.<br>사주 궁합은 재미로 보는 것이고, 절기 경계는 근사치예요.</p>
     </div>
   </section>
 
   <!-- 내 사주 (로그인하면 내 프로필) -->
   <section id="screen-me" class="screen" hidden>
     <div class="wrap">
-      <h2 class="sec-title" id="meTitle">내 사주</h2>
+      <h2 class="sec-title" id="meTitle" data-i18n="tabMe">내 사주</h2>
       <p class="sec-sub" id="meSub">양력 생년월일만 지원해요. 음력 입력은 아직 없어요.</p>
 
       <!-- 로그인했을 때: 계정 카드 -->
       <div class="card account-card" id="meAccountCard" hidden>
         <div class="acct-row">
           <div>
-            <div class="acct-name"><strong id="meAccountNick">회원</strong>님</div>
+            <div class="acct-name"><strong id="meAccountNick">회원</strong><span data-i18n="honorific">님</span></div>
             <div class="acct-email" id="meAccountEmail"></div>
           </div>
-          <button class="btn-mini" type="button" data-auth-action="logout">로그아웃</button>
+          <button class="btn-mini" type="button" data-auth-action="logout" data-i18n="logout">로그아웃</button>
         </div>
-        <p class="acct-note">가입한 계정이에요. 아래 사주 정보를 고치고 저장하면 오늘의 추천에 보이는 내 프로필 카드도 함께 바뀌어요.</p>
+        <p class="acct-note" data-i18n="meAcctNote">가입한 계정이에요. 아래 사주 정보를 고치고 저장하면 오늘의 추천에 보이는 내 프로필 카드도 함께 바뀌어요.</p>
       </div>
 
       <!-- 로그아웃 상태: 가입 안내 -->
       <div class="card guest-invite" id="meGuestCard">
-        <p>회원가입하면 지금 적어 둔 내 사주를 <strong>내 프로필</strong>로 저장하고, 오늘의 추천 목록에 <strong>가입자</strong>로 함께 보여 줄 수 있어요.</p>
-        <button class="btn btn-primary" type="button" data-auth-open="signup">회원가입</button>
-        <button class="btn btn-ghost" type="button" data-auth-open="login">이미 계정이 있어요 · 로그인</button>
+        <p data-i18n-html="meGuestHtml">회원가입하면 지금 적어 둔 내 사주를 <strong>내 프로필</strong>로 저장하고, 오늘의 추천 목록에 <strong>가입자</strong>로 함께 보여 줄 수 있어요.</p>
+        <button class="btn btn-primary" type="button" data-auth-open="signup" data-i18n="signup">회원가입</button>
+        <button class="btn btn-ghost" type="button" data-auth-open="login" data-i18n="guestLoginBtn">이미 계정이 있어요 · 로그인</button>
       </div>
 
       <form class="card" id="meForm" novalidate>
         <label class="field">
-          <span class="label">닉네임</span>
-          <input class="input" id="myNick" maxlength="12" autocomplete="off" placeholder="닉네임">
+          <span class="label" data-i18n="lblNick">닉네임</span>
+          <input class="input" id="myNick" maxlength="12" autocomplete="off" placeholder="닉네임" data-i18n-ph="phNick">
         </label>
         <fieldset class="field">
-          <legend class="label">성별</legend>
+          <legend class="label" data-i18n="lblGender">성별</legend>
           <div class="seg">
-            <label><input type="radio" name="myGender" value="남"><span>남성</span></label>
-            <label><input type="radio" name="myGender" value="여"><span>여성</span></label>
+            <label><input type="radio" name="myGender" value="남"><span data-i18n="male">남성</span></label>
+            <label><input type="radio" name="myGender" value="여"><span data-i18n="female">여성</span></label>
           </div>
         </fieldset>
         <label class="field">
-          <span class="label">생년월일 <span class="lbl-note">양력</span></span>
+          <span class="label"><span data-i18n="lblBirth">생년월일</span> <span class="lbl-note" data-i18n="noteSolar">양력</span></span>
           <input class="input" type="date" id="myDate" min="1900-01-01">
         </label>
         <div class="field">
-          <span class="label">태어난 시각</span>
+          <span class="label" data-i18n="lblBirthTime">태어난 시각</span>
           <div class="time-row">
-            <input class="input" type="time" id="myTime" aria-label="태어난 시각">
-            <label class="check"><input type="checkbox" id="myTimeUnknown"><span>시각 모름</span></label>
+            <input class="input" type="time" id="myTime" aria-label="태어난 시각" data-i18n-aria="lblBirthTime">
+            <label class="check"><input type="checkbox" id="myTimeUnknown"><span data-i18n="timeUnknown">시각 모름</span></label>
           </div>
         </div>
         <label class="field">
-          <span class="label">내 지역</span>
+          <span class="label" data-i18n="lblMyRegion">내 지역</span>
           <div class="select-wrap">
             <select class="input select" id="myRegion">
-              <option value="서울">서울</option>
-              <option value="춘천">춘천</option>
-              <option value="수도권">수도권</option>
-              <option value="전체">전체</option>
+              <option value="서울" data-i18n="optSeoul">서울</option>
+              <option value="춘천" data-i18n="optChuncheon">춘천</option>
+              <option value="수도권" data-i18n="optCapital">수도권</option>
+              <option value="전체" data-i18n="optAll">전체</option>
             </select>
           </div>
         </label>
         <label class="field only-auth" hidden>
-          <span class="label">동네 <span class="lbl-note">선택</span></span>
-          <input class="input" id="myArea" maxlength="30" autocomplete="off" placeholder="예: 서울 마포구 공덕동">
+          <span class="label"><span data-i18n="lblArea">동네</span> <span class="lbl-note" data-i18n="noteOptional">선택</span></span>
+          <input class="input" id="myArea" maxlength="30" autocomplete="off" placeholder="예: 서울 마포구 공덕동" data-i18n-ph="phArea">
         </label>
         <label class="field only-auth" hidden>
-          <span class="label">하는 일 <span class="lbl-note">선택</span></span>
-          <input class="input" id="myJob" maxlength="30" autocomplete="off" placeholder="예: 공인중개사 14년">
+          <span class="label"><span data-i18n="lblJob">하는 일</span> <span class="lbl-note" data-i18n="noteOptional">선택</span></span>
+          <input class="input" id="myJob" maxlength="30" autocomplete="off" placeholder="예: 공인중개사 14년" data-i18n-ph="phJob">
         </label>
         <label class="field only-auth" hidden>
-          <span class="label">한 줄 소개 <span class="lbl-note">선택</span></span>
-          <textarea class="input" id="myBio" maxlength="100" rows="2" placeholder="예: 주말엔 한강 걷고 시장 구경 다녀옵니다."></textarea>
+          <span class="label"><span data-i18n="lblBio">한 줄 소개</span> <span class="lbl-note" data-i18n="noteOptional">선택</span></span>
+          <textarea class="input" id="myBio" maxlength="100" rows="2" placeholder="예: 주말엔 한강 걷고 시장 구경 다녀옵니다." data-i18n-ph="phBio"></textarea>
         </label>
         <p class="form-err" id="meError" hidden></p>
-        <button class="btn btn-primary" type="submit" id="meSubmit">내 사주 확인하기</button>
+        <button class="btn btn-primary" type="submit" id="meSubmit" data-i18n="meSubmitGuest">내 사주 확인하기</button>
       </form>
       <div id="meResult"></div>
     </div>
@@ -593,36 +616,36 @@ textarea.input { min-height: 78px; padding: 12px 14px; resize: vertical; line-he
   <!-- 궁합 보기 (직접 입력) -->
   <section id="screen-match" class="screen" hidden>
     <div class="wrap">
-      <h2 class="sec-title">궁합 보기</h2>
-      <p class="sec-sub">상대의 생년월일시를 넣으면 두 분의 궁합 대시보드를 바로 열어 드려요.</p>
+      <h2 class="sec-title" data-i18n="matchTitle">궁합 보기</h2>
+      <p class="sec-sub" data-i18n="matchSub">상대의 생년월일시를 넣으면 두 분의 궁합 대시보드를 바로 열어 드려요.</p>
       <form class="card" id="matchForm" novalidate>
         <label class="field">
-          <span class="label">상대 닉네임</span>
-          <input class="input" id="otherNick" maxlength="12" autocomplete="off" placeholder="예: 김철수">
+          <span class="label" data-i18n="lblOtherNick">상대 닉네임</span>
+          <input class="input" id="otherNick" maxlength="12" autocomplete="off" placeholder="예: 김철수" data-i18n-ph="phOtherNick">
         </label>
         <fieldset class="field">
-          <legend class="label">상대 성별</legend>
+          <legend class="label" data-i18n="lblOtherGender">상대 성별</legend>
           <div class="seg">
-            <label><input type="radio" name="otherGender" value="남"><span>남성</span></label>
-            <label><input type="radio" name="otherGender" value="여"><span>여성</span></label>
+            <label><input type="radio" name="otherGender" value="남"><span data-i18n="male">남성</span></label>
+            <label><input type="radio" name="otherGender" value="여"><span data-i18n="female">여성</span></label>
           </div>
         </fieldset>
         <label class="field">
-          <span class="label">상대 생년월일 <span class="lbl-note">양력</span></span>
+          <span class="label"><span data-i18n="lblOtherBirth">상대 생년월일</span> <span class="lbl-note" data-i18n="noteSolar">양력</span></span>
           <input class="input" type="date" id="otherDate" min="1900-01-01">
         </label>
         <div class="field">
-          <span class="label">상대 태어난 시각</span>
+          <span class="label" data-i18n="lblOtherTime">상대 태어난 시각</span>
           <div class="time-row">
-            <input class="input" type="time" id="otherTime" aria-label="상대 태어난 시각">
-            <label class="check"><input type="checkbox" id="otherTimeUnknown"><span>시각 모름</span></label>
+            <input class="input" type="time" id="otherTime" aria-label="상대 태어난 시각" data-i18n-aria="lblOtherTime">
+            <label class="check"><input type="checkbox" id="otherTimeUnknown"><span data-i18n="timeUnknown">시각 모름</span></label>
           </div>
         </div>
         <p class="form-err" id="matchError" hidden></p>
-        <button class="btn btn-primary" type="submit">궁합 대시보드 보기</button>
+        <button class="btn btn-primary" type="submit" data-i18n="matchSubmit">궁합 대시보드 보기</button>
       </form>
       <div class="card tip-card">
-        <p>궁합은 <strong id="matchMyName">테리</strong>님의 사주를 기준으로 계산돼요. 내 사주를 바꾸려면 <strong>내 사주</strong> 탭에서 고쳐 주세요.</p>
+        <p><span data-i18n="matchTipA">궁합은</span> <strong id="matchMyName">테리</strong><span data-i18n="matchTipB">님의 사주를 기준으로 계산돼요. 내 사주를 바꾸려면</span> <strong data-i18n="matchTipTab">내 사주</strong> <span data-i18n="matchTipC">탭에서 고쳐 주세요.</span></p>
       </div>
     </div>
   </section>
@@ -635,93 +658,93 @@ textarea.input { min-height: 78px; padding: 12px 14px; resize: vertical; line-he
   <!-- 로그인 · 회원가입 -->
   <section id="screen-auth" class="screen" hidden>
     <div class="wrap">
-      <button class="back-btn" type="button" id="authBack">← 돌아가기</button>
+      <button class="back-btn" type="button" id="authBack" data-i18n="authBack">← 돌아가기</button>
       <h2 class="sec-title" id="authTitle">로그인</h2>
       <p class="sec-sub" id="authSub">가입한 이메일과 비밀번호를 넣어 주세요.</p>
-      <div class="auth-switch" role="group" aria-label="로그인 또는 회원가입">
-        <button class="auth-tab" type="button" data-auth-mode="login" aria-pressed="true">로그인</button>
-        <button class="auth-tab" type="button" data-auth-mode="signup" aria-pressed="false">회원가입</button>
+      <div class="auth-switch" role="group" aria-label="로그인 또는 회원가입" data-i18n-aria="authSwitchLabel">
+        <button class="auth-tab" type="button" data-auth-mode="login" aria-pressed="true" data-i18n="authTabLogin">로그인</button>
+        <button class="auth-tab" type="button" data-auth-mode="signup" aria-pressed="false" data-i18n="authTabSignup">회원가입</button>
       </div>
 
       <form class="card" id="loginForm" novalidate>
         <label class="field">
-          <span class="label">이메일</span>
-          <input class="input" type="email" id="loginEmail" autocomplete="email" inputmode="email" placeholder="예: terry@example.com">
+          <span class="label" data-i18n="lblEmail">이메일</span>
+          <input class="input" type="email" id="loginEmail" autocomplete="email" inputmode="email" placeholder="예: terry@example.com" data-i18n-ph="phEmail">
         </label>
         <label class="field">
-          <span class="label">비밀번호</span>
-          <input class="input" type="password" id="loginPw" autocomplete="current-password" placeholder="비밀번호">
+          <span class="label" data-i18n="lblPassword">비밀번호</span>
+          <input class="input" type="password" id="loginPw" autocomplete="current-password" placeholder="비밀번호" data-i18n-ph="phPassword">
         </label>
         <p class="form-err" id="loginError" hidden></p>
-        <button class="btn btn-primary" type="submit" id="loginSubmit">로그인</button>
+        <button class="btn btn-primary" type="submit" id="loginSubmit" data-i18n="login">로그인</button>
       </form>
 
       <form class="card" id="signupForm" hidden novalidate>
-        <h3 class="signup-step">1. 계정 만들기</h3>
+        <h3 class="signup-step" data-i18n="signupStep1">1. 계정 만들기</h3>
         <label class="field">
-          <span class="label">이메일</span>
-          <input class="input" type="email" id="suEmail" autocomplete="email" inputmode="email" placeholder="예: terry@example.com">
+          <span class="label" data-i18n="lblEmail">이메일</span>
+          <input class="input" type="email" id="suEmail" autocomplete="email" inputmode="email" placeholder="예: terry@example.com" data-i18n-ph="phEmail">
         </label>
         <label class="field">
-          <span class="label">비밀번호 <span class="lbl-note">6자 이상</span></span>
-          <input class="input" type="password" id="suPw" autocomplete="new-password" placeholder="비밀번호">
+          <span class="label"><span data-i18n="lblPassword">비밀번호</span> <span class="lbl-note" data-i18n="notePw6">6자 이상</span></span>
+          <input class="input" type="password" id="suPw" autocomplete="new-password" placeholder="비밀번호" data-i18n-ph="phPassword">
         </label>
         <label class="field">
-          <span class="label">비밀번호 확인</span>
-          <input class="input" type="password" id="suPw2" autocomplete="new-password" placeholder="비밀번호 한 번 더">
+          <span class="label" data-i18n="lblPwConfirm">비밀번호 확인</span>
+          <input class="input" type="password" id="suPw2" autocomplete="new-password" placeholder="비밀번호 한 번 더" data-i18n-ph="phPwConfirm">
         </label>
 
-        <h3 class="signup-step">2. 내 사주 정보 <span class="quiet-note">가입하면 내 프로필로 저장되고 추천 목록에 보여요</span></h3>
+        <h3 class="signup-step"><span data-i18n="signupStep2">2. 내 사주 정보</span> <span class="quiet-note" data-i18n="signupStep2Note">가입하면 내 프로필로 저장되고 추천 목록에 보여요</span></h3>
         <label class="field">
-          <span class="label">닉네임</span>
-          <input class="input" id="suNick" maxlength="12" autocomplete="off" placeholder="닉네임">
+          <span class="label" data-i18n="lblNick">닉네임</span>
+          <input class="input" id="suNick" maxlength="12" autocomplete="off" placeholder="닉네임" data-i18n-ph="phNick">
         </label>
         <fieldset class="field">
-          <legend class="label">성별</legend>
+          <legend class="label" data-i18n="lblGender">성별</legend>
           <div class="seg">
-            <label><input type="radio" name="suGender" value="남"><span>남성</span></label>
-            <label><input type="radio" name="suGender" value="여"><span>여성</span></label>
+            <label><input type="radio" name="suGender" value="남"><span data-i18n="male">남성</span></label>
+            <label><input type="radio" name="suGender" value="여"><span data-i18n="female">여성</span></label>
           </div>
         </fieldset>
         <label class="field">
-          <span class="label">생년월일 <span class="lbl-note">양력</span></span>
+          <span class="label"><span data-i18n="lblBirth">생년월일</span> <span class="lbl-note" data-i18n="noteSolar">양력</span></span>
           <input class="input" type="date" id="suDate" min="1900-01-01">
         </label>
         <div class="field">
-          <span class="label">태어난 시각</span>
+          <span class="label" data-i18n="lblBirthTime">태어난 시각</span>
           <div class="time-row">
-            <input class="input" type="time" id="suTime" aria-label="태어난 시각">
-            <label class="check"><input type="checkbox" id="suTimeUnknown"><span>시각 모름</span></label>
+            <input class="input" type="time" id="suTime" aria-label="태어난 시각" data-i18n-aria="lblBirthTime">
+            <label class="check"><input type="checkbox" id="suTimeUnknown"><span data-i18n="timeUnknown">시각 모름</span></label>
           </div>
         </div>
         <label class="field">
-          <span class="label">지역</span>
+          <span class="label" data-i18n="lblRegion">지역</span>
           <div class="select-wrap">
             <select class="input select" id="suRegion">
-              <option value="서울">서울</option>
-              <option value="춘천">춘천</option>
-              <option value="수도권">수도권</option>
+              <option value="서울" data-i18n="optSeoul">서울</option>
+              <option value="춘천" data-i18n="optChuncheon">춘천</option>
+              <option value="수도권" data-i18n="optCapital">수도권</option>
             </select>
           </div>
         </label>
         <label class="field">
-          <span class="label">동네 <span class="lbl-note">선택</span></span>
-          <input class="input" id="suArea" maxlength="30" autocomplete="off" placeholder="예: 서울 마포구 공덕동">
+          <span class="label"><span data-i18n="lblArea">동네</span> <span class="lbl-note" data-i18n="noteOptional">선택</span></span>
+          <input class="input" id="suArea" maxlength="30" autocomplete="off" placeholder="예: 서울 마포구 공덕동" data-i18n-ph="phArea">
         </label>
         <label class="field">
-          <span class="label">하는 일 <span class="lbl-note">선택</span></span>
-          <input class="input" id="suJob" maxlength="30" autocomplete="off" placeholder="예: 공인중개사 14년">
+          <span class="label"><span data-i18n="lblJob">하는 일</span> <span class="lbl-note" data-i18n="noteOptional">선택</span></span>
+          <input class="input" id="suJob" maxlength="30" autocomplete="off" placeholder="예: 공인중개사 14년" data-i18n-ph="phJob">
         </label>
         <label class="field">
-          <span class="label">한 줄 소개 <span class="lbl-note">선택</span></span>
-          <textarea class="input" id="suBio" maxlength="100" rows="2" placeholder="예: 주말엔 한강 걷고 시장 구경 다녀옵니다."></textarea>
+          <span class="label"><span data-i18n="lblBio">한 줄 소개</span> <span class="lbl-note" data-i18n="noteOptional">선택</span></span>
+          <textarea class="input" id="suBio" maxlength="100" rows="2" placeholder="예: 주말엔 한강 걷고 시장 구경 다녀옵니다." data-i18n-ph="phBio"></textarea>
         </label>
         <p class="form-err" id="signupError" hidden></p>
-        <button class="btn btn-primary" type="submit" id="signupSubmit">가입하고 내 프로필 저장</button>
+        <button class="btn btn-primary" type="submit" id="signupSubmit" data-i18n="signupSubmit">가입하고 내 프로필 저장</button>
       </form>
 
       <div class="card tip-card">
-        <p>1단계 준비 중인 모습이에요. 지금은 가입 정보가 <strong>이 브라우저에만</strong> 저장돼요. 다른 기기에서 로그인하는 기능은 서버를 붙이는 2단계에서 열려요.</p>
+        <p data-i18n-html="authFoot">1단계 준비 중인 모습이에요. 지금은 가입 정보가 <strong>이 브라우저에만</strong> 저장돼요. 다른 기기에서 로그인하는 기능은 서버를 붙이는 2단계에서 열려요.</p>
       </div>
     </div>
   </section>
@@ -729,64 +752,64 @@ textarea.input { min-height: 78px; padding: 12px 14px; resize: vertical; line-he
   <!-- 이용권 -->
   <section id="screen-pay" class="screen" hidden>
     <div class="wrap">
-      <h2 class="sec-title">이용권</h2>
-      <p class="sec-sub">수익화 구조 미리보기예요. 지금은 프로토타입이라 결제가 되지 않아요.</p>
+      <h2 class="sec-title" data-i18n="payTitle">이용권</h2>
+      <p class="sec-sub" data-i18n="paySub">수익화 구조 미리보기예요. 지금은 프로토타입이라 결제가 되지 않아요.</p>
 
       <div class="card">
-        <div class="plan-head"><h3>무료</h3><span class="plan-state">지금 이용 중</span></div>
-        <p class="plan-price">0원</p>
+        <div class="plan-head"><h3 data-i18n="planFree">무료</h3><span class="plan-state" data-i18n="planCurrent">지금 이용 중</span></div>
+        <p class="plan-price" data-i18n="price0">0원</p>
         <ul class="plan-list">
-          <li>오늘의 추천 프로필과 지역별 목록</li>
-          <li>궁합 점수와 한 줄 요약</li>
-          <li>사주팔자·오행 분포 대시보드</li>
+          <li data-i18n="freeLi1">오늘의 추천 프로필과 지역별 목록</li>
+          <li data-i18n="freeLi2">궁합 점수와 한 줄 요약</li>
+          <li data-i18n="freeLi3">사주팔자·오행 분포 대시보드</li>
         </ul>
       </div>
 
       <div class="card">
-        <div class="plan-head"><h3>상세 궁합 리포트</h3></div>
-        <p class="plan-price">건당 1,500원 <span class="plan-price-note">1,000~3,000원 범위에서 책정 예정</span></p>
+        <div class="plan-head"><h3 data-i18n="planReport">상세 궁합 리포트</h3></div>
+        <p class="plan-price"><span data-i18n="priceReport">건당 1,500원</span> <span class="plan-price-note" data-i18n="priceReportNote">1,000~3,000원 범위에서 책정 예정</span></p>
         <ul class="plan-list">
-          <li>두 사람의 일간·일지 궁합 자세한 풀이</li>
-          <li>부족한 오행을 채워 주는 방법</li>
-          <li>다가오는 달의 기운과 조언</li>
+          <li data-i18n="reportLi1">두 사람의 일간·일지 궁합 자세한 풀이</li>
+          <li data-i18n="reportLi2">부족한 오행을 채워 주는 방법</li>
+          <li data-i18n="reportLi3">다가오는 달의 기운과 조언</li>
         </ul>
-        <button class="btn btn-ghost pay-btn" type="button" data-pay="report">상세 리포트 결제 · 준비 중</button>
+        <button class="btn btn-ghost pay-btn" type="button" data-pay="report" data-i18n="payReportBtn">상세 리포트 결제 · 준비 중</button>
       </div>
 
       <div class="card">
-        <div class="plan-head"><h3>무제한 열람권</h3></div>
-        <p class="plan-price">월 9,900원</p>
+        <div class="plan-head"><h3 data-i18n="planPass">무제한 열람권</h3></div>
+        <p class="plan-price" data-i18n="pricePass">월 9,900원</p>
         <ul class="plan-list">
-          <li>모든 프로필·직접 입력 상대의 상세 리포트 무제한</li>
-          <li>매달 새로 열리는 연애운 리포트</li>
+          <li data-i18n="passLi1">모든 프로필·직접 입력 상대의 상세 리포트 무제한</li>
+          <li data-i18n="passLi2">매달 새로 열리는 연애운 리포트</li>
         </ul>
-        <button class="btn btn-ghost pay-btn" type="button" data-pay="pass">무제한 열람권 · 구독 준비 중</button>
+        <button class="btn btn-ghost pay-btn" type="button" data-pay="pass" data-i18n="payPassBtn">무제한 열람권 · 구독 준비 중</button>
       </div>
 
       <div class="card">
-        <div class="plan-head"><h3>추천 노출 부스트</h3></div>
-        <p class="plan-price">월 4,900원 <span class="plan-price-note">가격 미정 · 예정</span></p>
+        <div class="plan-head"><h3 data-i18n="planBoost">추천 노출 부스트</h3></div>
+        <p class="plan-price"><span data-i18n="priceBoost">월 4,900원</span> <span class="plan-price-note" data-i18n="priceBoostNote">가격 미정 · 예정</span></p>
         <ul class="plan-list">
-          <li>내 프로필을 오늘의 추천 위쪽에 노출</li>
-          <li>같은 지역 50대에게 먼저 보여 주기</li>
+          <li data-i18n="boostLi1">내 프로필을 오늘의 추천 위쪽에 노출</li>
+          <li data-i18n="boostLi2">같은 지역 50대에게 먼저 보여 주기</li>
         </ul>
-        <button class="btn btn-ghost pay-btn" type="button" data-pay="boost">추천 부스트 · 준비 중</button>
+        <button class="btn btn-ghost pay-btn" type="button" data-pay="boost" data-i18n="payBoostBtn">추천 부스트 · 준비 중</button>
       </div>
 
       <div class="card locked">
         <div class="locked-head">
           <svg class="glyph" aria-hidden="true"><use href="#glyph-lock"></use></svg>
-          <h3 class="card-title" style="margin:0">상세 리포트 미리보기</h3>
-          <span class="soon-tag">준비 중</span>
+          <h3 class="card-title" style="margin:0" data-i18n="lockedPreviewTitle">상세 리포트 미리보기</h3>
+          <span class="soon-tag" data-i18n="soonTag">준비 중</span>
         </div>
         <div class="locked-lines" aria-hidden="true">
-          <p>두 분이 처음 마주친 계절의 기운은 은은한 봄빛 같아요. 말끝마다 마음 놓는 이유가 숨어 있습니다…</p>
-          <p>다가오는 새해 봄, 두 분 사이에 오래 기다린 온기가 천천히 번집니다…</p>
-          <p>함께 걷고 싶은 길이 하나 생기는 달, 그 길의 방향을 알려 드려요…</p>
+          <p data-i18n="payPreview1">두 분이 처음 마주친 계절의 기운은 은은한 봄빛 같아요. 말끝마다 마음 놓는 이유가 숨어 있습니다…</p>
+          <p data-i18n="payPreview2">다가오는 새해 봄, 두 분 사이에 오래 기다린 온기가 천천히 번집니다…</p>
+          <p data-i18n="payPreview3">함께 걷고 싶은 길이 하나 생기는 달, 그 길의 방향을 알려 드려요…</p>
         </div>
-        <p class="locked-cap">미리보기 문장은 예시예요. 실제 결제는 아직 없는 프로토타입이에요.</p>
+        <p class="locked-cap" data-i18n="lockedCapPay">미리보기 문장은 예시예요. 실제 결제는 아직 없는 프로토타입이에요.</p>
       </div>
-      <p class="foot-note">버튼을 눌러도 결제·청구는 일어나지 않아요.<br>지금은 돈이 오가는 화면이 없는 미리보기예요.</p>
+      <p class="foot-note" data-i18n-html="payFoot">버튼을 눌러도 결제·청구는 일어나지 않아요.<br>지금은 돈이 오가는 화면이 없는 미리보기예요.</p>
     </div>
   </section>
 </main>
@@ -834,6 +857,299 @@ const DAY_STEM_TRAIT = [
   '이슬비 — 감수성이 깊고 차분하게 속을 읽어요.'
 ];
 const ELEM_TRAIT = ['추진력','열정','안정감','결단력','지혜'];
+
+/* ============================================================
+   다국어 (한국어 / English)
+   - LANG 은 'ko' 또는 'en'. 첫 방문에는 브라우저 언어가 영어면 'en', 아니면 'ko'.
+   - 고른 언어는 localStorage 'ui.lang' 에 남고, 주소에 ?lang=en / ?lang=ko 가 있으면 그 값으로 연다.
+   - 정적 문구는 [data-i18n] · [data-i18n-html] · [data-i18n-ph] · [data-i18n-aria],
+     화면 코드가 만드는 문구는 tx(한국어, English) 로 고른다.
+   - 저장 값(성별 '남'/'여', 지역 '서울' 등)과 사주 계산·점수 로직은 언어와 무관하게 그대로 둔다.
+   ============================================================ */
+let LANG = 'ko';
+function tx(ko, en) { return LANG === 'en' ? en : ko; }
+const ELEM_EN = ['Wood', 'Fire', 'Earth', 'Metal', 'Water'];
+const ELEM_TRAIT_EN = ['drive', 'passion', 'stability', 'decisiveness', 'wisdom'];
+const ZODIAC_EN = { '쥐': 'Rat', '소': 'Ox', '호랑이': 'Tiger', '토끼': 'Rabbit', '용': 'Dragon', '뱀': 'Snake', '말': 'Horse', '양': 'Goat', '원숭이': 'Monkey', '닭': 'Rooster', '개': 'Dog', '돼지': 'Pig' };
+const REGION_EN = { '서울': 'Seoul', '춘천': 'Chuncheon', '수도권': 'Capital Area', '전체': 'All' };
+const DAY_STEM_TRAIT_EN = [
+  'A tall, straight tree — you see through whatever you take on.',
+  'A flexible vine — you are delicate and put people at ease with your warmth.',
+  'A bright sun — you warm everyone around you with open, honest expression.',
+  'A warm candle — you are affectionate and quick to sense how others feel.',
+  'A steady mountain — you are grounded, and people feel safe beside you.',
+  'Rich soil — you are generous and attentive to those close to you.',
+  'Strong metal — you decide quickly and keep your word.',
+  'A shining gem — you are refined, stylish and self-respecting.',
+  'A great ocean — you have big ambitions and an open, generous nature.',
+  'A fine drizzle — you are deeply sensitive and quietly read what is inside people.'
+];
+function elemName(i) { return LANG === 'en' ? ELEM_EN[i] : ELEM_KO[i]; }
+function regionLabel(r) { return LANG === 'en' ? (REGION_EN[r] || r) : r; }
+function genderLabel(g) { return LANG === 'en' ? (g === '여' ? 'Female' : 'Male') : (g === '여' ? '여성' : '남성'); }
+function genderShort(g) { return LANG === 'en' ? (g === '여' ? 'Female' : 'Male') : g; }
+function zodiacLabel(z) { return LANG === 'en' ? ('Year of the ' + (ZODIAC_EN[z] || z)) : (z + '띠'); }
+function ageLabel(age) { return tx('만 ' + age + '세', 'Age ' + age); }
+const MONTHS_EN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const WEEKDAYS_EN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+/* 정적 문구 사전: ko 는 지금 화면과 글자까지 같게 둔다 */
+const I18N = {
+  ko: {
+    docTitle: '사주 궁합 데이팅',
+    appTitle: '사주 궁합',
+    tagline: '생년월일시로 보는 재미 궁합',
+    menuLabel: '메뉴',
+    tabHome: '추천',
+    tabMe: '내 사주',
+    tabMatch: '궁합',
+    tabPay: '이용권',
+    homeTitle: '오늘의 추천',
+    regionFilterLabel: '지역 선택',
+    homeFoot: "'샘플' 표시가 붙은 프로필은 모두 가상의 인물이에요.<br>'가입자' 표시는 이 앱에 실제로 가입한 회원이에요.<br>사주 궁합은 재미로 보는 것이고, 절기 경계는 근사치예요.",
+    honorific: '님',
+    logout: '로그아웃',
+    meAcctNote: '가입한 계정이에요. 아래 사주 정보를 고치고 저장하면 오늘의 추천에 보이는 내 프로필 카드도 함께 바뀌어요.',
+    meGuestHtml: '회원가입하면 지금 적어 둔 내 사주를 <strong>내 프로필</strong>로 저장하고, 오늘의 추천 목록에 <strong>가입자</strong>로 함께 보여 줄 수 있어요.',
+    signup: '회원가입',
+    guestLoginBtn: '이미 계정이 있어요 · 로그인',
+    lblNick: '닉네임',
+    phNick: '닉네임',
+    lblGender: '성별',
+    male: '남성',
+    female: '여성',
+    lblBirth: '생년월일',
+    noteSolar: '양력',
+    lblBirthTime: '태어난 시각',
+    timeUnknown: '시각 모름',
+    lblMyRegion: '내 지역',
+    lblRegion: '지역',
+    optSeoul: '서울',
+    optChuncheon: '춘천',
+    optCapital: '수도권',
+    optAll: '전체',
+    lblArea: '동네',
+    lblJob: '하는 일',
+    lblBio: '한 줄 소개',
+    noteOptional: '선택',
+    phArea: '예: 서울 마포구 공덕동',
+    phJob: '예: 공인중개사 14년',
+    phBio: '예: 주말엔 한강 걷고 시장 구경 다녀옵니다.',
+    meSubmitGuest: '내 사주 확인하기',
+    meSubmitAuth: '내 프로필 저장하기',
+    matchTitle: '궁합 보기',
+    matchSub: '상대의 생년월일시를 넣으면 두 분의 궁합 대시보드를 바로 열어 드려요.',
+    lblOtherNick: '상대 닉네임',
+    phOtherNick: '예: 김철수',
+    lblOtherGender: '상대 성별',
+    lblOtherBirth: '상대 생년월일',
+    lblOtherTime: '상대 태어난 시각',
+    matchSubmit: '궁합 대시보드 보기',
+    matchTipA: '궁합은',
+    matchTipB: '님의 사주를 기준으로 계산돼요. 내 사주를 바꾸려면',
+    matchTipTab: '내 사주',
+    matchTipC: '탭에서 고쳐 주세요.',
+    authBack: '← 돌아가기',
+    authSwitchLabel: '로그인 또는 회원가입',
+    authTabLogin: '로그인',
+    authTabSignup: '회원가입',
+    login: '로그인',
+    lblEmail: '이메일',
+    phEmail: '예: terry@example.com',
+    lblPassword: '비밀번호',
+    phPassword: '비밀번호',
+    notePw6: '6자 이상',
+    lblPwConfirm: '비밀번호 확인',
+    phPwConfirm: '비밀번호 한 번 더',
+    signupStep1: '1. 계정 만들기',
+    signupStep2: '2. 내 사주 정보',
+    signupStep2Note: '가입하면 내 프로필로 저장되고 추천 목록에 보여요',
+    signupSubmit: '가입하고 내 프로필 저장',
+    authFoot: '1단계 준비 중인 모습이에요. 지금은 가입 정보가 <strong>이 브라우저에만</strong> 저장돼요. 다른 기기에서 로그인하는 기능은 서버를 붙이는 2단계에서 열려요.',
+    payTitle: '이용권',
+    paySub: '수익화 구조 미리보기예요. 지금은 프로토타입이라 결제가 되지 않아요.',
+    planFree: '무료',
+    planCurrent: '지금 이용 중',
+    price0: '0원',
+    freeLi1: '오늘의 추천 프로필과 지역별 목록',
+    freeLi2: '궁합 점수와 한 줄 요약',
+    freeLi3: '사주팔자·오행 분포 대시보드',
+    planReport: '상세 궁합 리포트',
+    priceReport: '건당 1,500원',
+    priceReportNote: '1,000~3,000원 범위에서 책정 예정',
+    reportLi1: '두 사람의 일간·일지 궁합 자세한 풀이',
+    reportLi2: '부족한 오행을 채워 주는 방법',
+    reportLi3: '다가오는 달의 기운과 조언',
+    payReportBtn: '상세 리포트 결제 · 준비 중',
+    planPass: '무제한 열람권',
+    pricePass: '월 9,900원',
+    passLi1: '모든 프로필·직접 입력 상대의 상세 리포트 무제한',
+    passLi2: '매달 새로 열리는 연애운 리포트',
+    payPassBtn: '무제한 열람권 · 구독 준비 중',
+    planBoost: '추천 노출 부스트',
+    priceBoost: '월 4,900원',
+    priceBoostNote: '가격 미정 · 예정',
+    boostLi1: '내 프로필을 오늘의 추천 위쪽에 노출',
+    boostLi2: '같은 지역 50대에게 먼저 보여 주기',
+    payBoostBtn: '추천 부스트 · 준비 중',
+    lockedPreviewTitle: '상세 리포트 미리보기',
+    soonTag: '준비 중',
+    payPreview1: '두 분이 처음 마주친 계절의 기운은 은은한 봄빛 같아요. 말끝마다 마음 놓는 이유가 숨어 있습니다…',
+    payPreview2: '다가오는 새해 봄, 두 분 사이에 오래 기다린 온기가 천천히 번집니다…',
+    payPreview3: '함께 걷고 싶은 길이 하나 생기는 달, 그 길의 방향을 알려 드려요…',
+    lockedCapPay: '미리보기 문장은 예시예요. 실제 결제는 아직 없는 프로토타입이에요.',
+    payFoot: '버튼을 눌러도 결제·청구는 일어나지 않아요.<br>지금은 돈이 오가는 화면이 없는 미리보기예요.'
+  },
+  en: {
+    docTitle: 'Four Pillars Compatibility — Saju Dating',
+    appTitle: 'Four Pillars Compatibility',
+    tagline: 'Eastern astrology compatibility, just for fun',
+    menuLabel: 'Menu',
+    tabHome: 'For You',
+    tabMe: 'My Chart',
+    tabMatch: 'Match',
+    tabPay: 'Plans',
+    homeTitle: "Today's Picks",
+    regionFilterLabel: 'Filter by region',
+    homeFoot: "Profiles marked <strong>Sample</strong> are fictional people.<br>Profiles marked <strong>Member</strong> are real members who signed up for this app.<br>Four Pillars (사주) matches are just for fun, and solar-term boundaries are approximate.",
+    honorific: '',
+    logout: 'Log out',
+    meAcctNote: "You're signed in. Edit and save your birth details below, and your profile card in Today's Picks updates with them.",
+    meGuestHtml: "Sign up to save your Four Pillars as <strong>your profile</strong> and appear in Today's Picks as a <strong>member</strong>.",
+    signup: 'Sign up',
+    guestLoginBtn: 'I already have an account · Log in',
+    lblNick: 'Nickname',
+    phNick: 'Nickname',
+    lblGender: 'Gender',
+    male: 'Male',
+    female: 'Female',
+    lblBirth: 'Birth date',
+    noteSolar: 'Gregorian',
+    lblBirthTime: 'Time of birth',
+    timeUnknown: 'Time unknown',
+    lblMyRegion: 'My region',
+    lblRegion: 'Region',
+    optSeoul: 'Seoul',
+    optChuncheon: 'Chuncheon',
+    optCapital: 'Capital Area',
+    optAll: 'All',
+    lblArea: 'Neighborhood',
+    lblJob: 'Occupation',
+    lblBio: 'Short bio',
+    noteOptional: 'optional',
+    phArea: 'e.g. Mapo-gu, Seoul',
+    phJob: 'e.g. Realtor, 14 years',
+    phBio: 'e.g. Riverside walks and market browsing on weekends.',
+    meSubmitGuest: 'See my Four Pillars',
+    meSubmitAuth: 'Save my profile',
+    matchTitle: 'Check compatibility',
+    matchSub: "Enter the other person's birth date and time to open your compatibility dashboard right away.",
+    lblOtherNick: 'Their nickname',
+    phOtherNick: 'e.g. Jordan',
+    lblOtherGender: 'Their gender',
+    lblOtherBirth: 'Their birth date',
+    lblOtherTime: 'Their time of birth',
+    matchSubmit: 'View compatibility dashboard',
+    matchTipA: 'Compatibility is calculated against',
+    matchTipB: "'s Four Pillars. To change them, go to the",
+    matchTipTab: 'My Chart',
+    matchTipC: 'tab.',
+    authBack: '← Back',
+    authSwitchLabel: 'Log in or sign up',
+    authTabLogin: 'Log in',
+    authTabSignup: 'Sign up',
+    login: 'Log in',
+    lblEmail: 'Email',
+    phEmail: 'e.g. you@example.com',
+    lblPassword: 'Password',
+    phPassword: 'Password',
+    notePw6: '6+ characters',
+    lblPwConfirm: 'Confirm password',
+    phPwConfirm: 'Enter password again',
+    signupStep1: '1. Create your account',
+    signupStep2: '2. Your Four Pillars',
+    signupStep2Note: "Saved as your profile and shown in Today's Picks",
+    signupSubmit: 'Sign up & save my profile',
+    authFoot: 'This is a stage 1 prototype. Right now your account is stored <strong>only in this browser</strong>. Logging in on other devices will open in stage 2, when a server is connected.',
+    payTitle: 'Plans',
+    paySub: 'A preview of how paid plans would work. This is a prototype, so no payments are taken yet.',
+    planFree: 'Free',
+    planCurrent: 'Current plan',
+    price0: '₩0',
+    freeLi1: "Today's picks and regional listings",
+    freeLi2: 'Compatibility score and one-line summary',
+    freeLi3: 'Four Pillars & Five Elements dashboard',
+    planReport: 'Detailed compatibility report',
+    priceReport: '₩1,500 per report',
+    priceReportNote: 'planned range ₩1,000–3,000',
+    reportLi1: 'Detailed reading of your Day Masters and day branches',
+    reportLi2: 'How to balance the elements you lack',
+    reportLi3: "The coming month's energy and advice",
+    payReportBtn: 'Get detailed report · Coming soon',
+    planPass: 'Unlimited pass',
+    pricePass: '₩9,900 / month',
+    passLi1: 'Unlimited detailed reports for every profile and manual match',
+    passLi2: 'A new romance forecast every month',
+    payPassBtn: 'Unlimited pass · Subscription coming soon',
+    planBoost: 'Profile boost',
+    priceBoost: '₩4,900 / month',
+    priceBoostNote: 'tentative price',
+    boostLi1: "Show your profile higher in Today's Picks",
+    boostLi2: 'Show it first to people in your region',
+    payBoostBtn: 'Boost my profile · Coming soon',
+    lockedPreviewTitle: 'Detailed report preview',
+    soonTag: 'Coming soon',
+    payPreview1: 'The energy of the season when you first met feels like a soft spring light. There is a reason you can relax at the end of every sentence…',
+    payPreview2: 'This coming spring, a long-awaited warmth slowly spreads between you…',
+    payPreview3: 'A month brings a path you will want to walk together — here is which way it leads…',
+    lockedCapPay: 'These preview lines are examples. This is a prototype — there is no real payment yet.',
+    payFoot: "Tapping these buttons will not charge or bill you.<br>There is no payment screen yet — this is only a preview."
+  }
+};
+function applyStaticI18n() {
+  document.documentElement.lang = LANG;
+  document.title = I18N[LANG].docTitle;
+  $$('[data-i18n]').forEach(el => {
+    const v = I18N[LANG][el.getAttribute('data-i18n')];
+    if (v != null) el.textContent = v;
+  });
+  $$('[data-i18n-html]').forEach(el => {
+    const v = I18N[LANG][el.getAttribute('data-i18n-html')];
+    if (v != null) el.innerHTML = v;
+  });
+  $$('[data-i18n-ph]').forEach(el => {
+    const v = I18N[LANG][el.getAttribute('data-i18n-ph')];
+    if (v != null) el.setAttribute('placeholder', v);
+  });
+  $$('[data-i18n-aria]').forEach(el => {
+    const v = I18N[LANG][el.getAttribute('data-i18n-aria')];
+    if (v != null) el.setAttribute('aria-label', v);
+  });
+  $$('.lang-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)));
+}
+function detectLang() {
+  try {
+    const q = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
+    if (q === 'ko' || q === 'en') return q;
+    const saved = localStorage.getItem('ui.lang');
+    if (saved === 'ko' || saved === 'en') return saved;
+  } catch (e) {}
+  const nav = String(navigator.language || (navigator.languages && navigator.languages[0]) || 'ko').toLowerCase();
+  return nav.indexOf('en') === 0 ? 'en' : 'ko';
+}
+/* 언어를 바꾼다: 주소·저장소에 남기고, 정적 문구와 지금 화면을 다시 그린다 */
+async function applyLanguage(lang, persist) {
+  LANG = lang === 'en' ? 'en' : 'ko';
+  if (persist !== false) { try { localStorage.setItem('ui.lang', LANG); } catch (e) {} }
+  applyStaticI18n();
+  await refreshStore();
+  syncMeForm();
+  syncOtherForm();
+  renderMeResult();
+  renderHome();
+  if (currentScreen === 'auth') updateAuthHeading();
+  if (currentScreen === 'result' && currentMatch) renderResult();
+}
 
 // ----- 날짜/사주 계산 -----
 function jdn(y, m, d) {
@@ -924,23 +1240,23 @@ function samhapTogether(a, b) {
   return a !== b && BR_SAMHAP.some(g => g.includes(a) && g.includes(b));
 }
 function stemRel(a, b) {
-  if (a === b) return { type: '같음', label: '같은 글자', kind: 'mid', pts: 3 };
-  if (pairIn(STEM_COMBINE, a, b)) return { type: '천간합', label: '천간합', kind: 'pos', pts: 12 };
-  if (pairIn(STEM_CLASH, a, b)) return { type: '천간충', label: '천간충', kind: 'neg', pts: -10 };
+  if (a === b) return { type: '같음', label: tx('같은 글자', 'Same'), kind: 'mid', pts: 3 };
+  if (pairIn(STEM_COMBINE, a, b)) return { type: '천간합', label: tx('천간합', 'Stem harmony'), kind: 'pos', pts: 12 };
+  if (pairIn(STEM_CLASH, a, b)) return { type: '천간충', label: tx('천간충', 'Stem clash'), kind: 'neg', pts: -10 };
   const ea = STEM_ELEM[a], eb = STEM_ELEM[b];
-  if ((ea + 1) % 5 === eb || (eb + 1) % 5 === ea) return { type: '상생', label: '상생', kind: 'pos', pts: 7 };
-  if ((ea + 2) % 5 === eb || (eb + 2) % 5 === ea) return { type: '상극', label: '상극', kind: 'neg', pts: -5 };
-  return { type: '같은 오행', label: '같은 오행', kind: 'mid', pts: 4 };
+  if ((ea + 1) % 5 === eb || (eb + 1) % 5 === ea) return { type: '상생', label: tx('상생', 'Generating'), kind: 'pos', pts: 7 };
+  if ((ea + 2) % 5 === eb || (eb + 2) % 5 === ea) return { type: '상극', label: tx('상극', 'Overcoming'), kind: 'neg', pts: -5 };
+  return { type: '같은 오행', label: tx('같은 오행', 'Same element'), kind: 'mid', pts: 4 };
 }
 function branchRel(a, b) {
-  if (pairIn(BR_YUKHAP, a, b)) return { type: '육합', label: '육합', kind: 'pos', pts: 12 };
-  if (pairIn(BR_CLASH, a, b)) return { type: '충', label: '지지 충', kind: 'neg', pts: -10 };
-  if (samhapTogether(a, b)) return { type: '삼합', label: '삼합', kind: 'pos', pts: 8 };
-  if (pairIn(BR_HYEONG, a, b)) return { type: '형', label: '지지 형', kind: 'neg', pts: -5 };
-  if (a === b) return { type: '같은 지지', label: '같은 지지', kind: 'mid', pts: 3 };
+  if (pairIn(BR_YUKHAP, a, b)) return { type: '육합', label: tx('육합', 'Six harmony'), kind: 'pos', pts: 12 };
+  if (pairIn(BR_CLASH, a, b)) return { type: '충', label: tx('지지 충', 'Clash'), kind: 'neg', pts: -10 };
+  if (samhapTogether(a, b)) return { type: '삼합', label: tx('삼합', 'Three harmony'), kind: 'pos', pts: 8 };
+  if (pairIn(BR_HYEONG, a, b)) return { type: '형', label: tx('지지 형', 'Punishment'), kind: 'neg', pts: -5 };
+  if (a === b) return { type: '같은 지지', label: tx('같은 지지', 'Same branch'), kind: 'mid', pts: 3 };
   const ea = BRANCH_ELEM[a], eb = BRANCH_ELEM[b];
-  if ((ea + 1) % 5 === eb || (eb + 1) % 5 === ea) return { type: '상생', label: '지지 상생', kind: 'pos', pts: 4 };
-  if ((ea + 2) % 5 === eb || (eb + 2) % 5 === ea) return { type: '상극', label: '지지 상극', kind: 'neg', pts: -3 };
+  if ((ea + 1) % 5 === eb || (eb + 1) % 5 === ea) return { type: '상생', label: tx('지지 상생', 'Generating'), kind: 'pos', pts: 4 };
+  if ((ea + 2) % 5 === eb || (eb + 2) % 5 === ea) return { type: '상극', label: tx('지지 상극', 'Overcoming'), kind: 'neg', pts: -3 };
   return { type: '무관', label: '', kind: 'none', pts: 0 };
 }
 
@@ -983,63 +1299,63 @@ function computeMatch(A, B) {
 
   const score = Math.max(15, Math.min(99, Math.round(55 + dStem.pts + dBranch.pts + crossPts + balancePts + fillPts)));
 
-  const band = score >= 88 ? { t: '천생연분', d: '서로의 기운이 척척 맞는 최고의 궁합이에요.' }
-    : score >= 78 ? { t: '아주 잘 맞아요', d: '함께할수록 편안해지는 좋은 궁합이에요.' }
-    : score >= 68 ? { t: '잘 맞는 편이에요', d: '서로의 다른 점까지 맞춰 가면 더 좋아져요.' }
-    : score >= 58 ? { t: '무난해요', d: '알아 가는 시간이 필요한 궁합이에요.' }
-    : { t: '천천히 다가가요', d: '기운이 조금 부딪혀요. 서두르지 않는 게 좋아요.' };
+  const band = score >= 88 ? { t: tx('천생연분', 'Destined match'), d: tx('서로의 기운이 척척 맞는 최고의 궁합이에요.', 'Your energies click perfectly — this is a top-tier match.') }
+    : score >= 78 ? { t: tx('아주 잘 맞아요', 'Great match'), d: tx('함께할수록 편안해지는 좋은 궁합이에요.', 'A happy match that feels more comfortable the longer you are together.') }
+    : score >= 68 ? { t: tx('잘 맞는 편이에요', 'Good match'), d: tx('서로의 다른 점까지 맞춰 가면 더 좋아져요.', 'You fit well — it gets even better as you adjust to your differences.') }
+    : score >= 58 ? { t: tx('무난해요', 'Solid match'), d: tx('알아 가는 시간이 필요한 궁합이에요.', 'A match that needs time to get to know each other.') }
+    : { t: tx('천천히 다가가요', 'Take it slow'), d: tx('기운이 조금 부딪혀요. 서두르지 않는 게 좋아요.', 'Your energies bump a little. No need to rush.') };
 
   let keyLine;
-  if (dStem.type === '천간합') keyLine = '일간 ' + STEMS[pa[2].stem] + '·' + STEMS[pb[2].stem] + '이 천간합을 이뤄요.';
-  else if (dBranch.type === '육합') keyLine = '일지가 육합이라 일상의 리듬이 잘 맞아요.';
-  else if (dStem.type === '상생') keyLine = '일간이 서로 살려 주는 상생 관계예요.';
-  else if (dBranch.type === '삼합') keyLine = '일지가 같은 삼합이라 목표가 잘 맞아요.';
-  else if (dStem.type === '천간충' || dBranch.type === '충') keyLine = '강한 기운이 부딪히지만 서로에게 배울 점이 많아요.';
-  else if (dStem.type === '상극' || dBranch.type === '형') keyLine = '서로 다른 기운이 만나 자극이 되는 사이예요.';
-  else keyLine = balancePts >= 7 ? '오행 분포가 고르게 닮아 말이 잘 통해요.' : '오행의 온도가 달라 서로 맞춰 가는 재미가 있어요.';
+  if (dStem.type === '천간합') keyLine = tx('일간 ' + STEMS[pa[2].stem] + '·' + STEMS[pb[2].stem] + '이 천간합을 이뤄요.', 'Your Day Masters ' + STEMS[pa[2].stem] + ' and ' + STEMS[pb[2].stem] + ' form a Stem Harmony.');
+  else if (dBranch.type === '육합') keyLine = tx('일지가 육합이라 일상의 리듬이 잘 맞아요.', 'Your day branches form a Six Harmony, so your daily rhythms fit well together.');
+  else if (dStem.type === '상생') keyLine = tx('일간이 서로 살려 주는 상생 관계예요.', 'Your Day Masters generate and support each other.');
+  else if (dBranch.type === '삼합') keyLine = tx('일지가 같은 삼합이라 목표가 잘 맞아요.', 'Your day branches share a Three Harmony, so your goals line up well.');
+  else if (dStem.type === '천간충' || dBranch.type === '충') keyLine = tx('강한 기운이 부딪히지만 서로에게 배울 점이 많아요.', 'Strong energies collide, but there is plenty to learn from each other.');
+  else if (dStem.type === '상극' || dBranch.type === '형') keyLine = tx('서로 다른 기운이 만나 자극이 되는 사이예요.', 'Different energies meet and spark something in each other.');
+  else keyLine = balancePts >= 7 ? tx('오행 분포가 고르게 닮아 말이 잘 통해요.', 'Your Five Elements are evenly matched, so you understand each other easily.') : tx('오행의 온도가 달라 서로 맞춰 가는 재미가 있어요.', 'Your elements run at different temperatures — matching them is part of the fun.');
   const summary = band.d + ' ' + keyLine;
 
   // 좋은 점 / 조심할 점
   const goods = [], cautions = [];
-  if (dStem.type === '천간합') goods.push('일간 ' + STEMS[pa[2].stem] + '·' + STEMS[pb[2].stem] + '이 천간합을 이뤄 처음부터 끌림이 좋아요.');
-  if (dBranch.type === '육합') goods.push('일지가 육합이라 일상의 리듬이 잘 맞아요.');
-  if (dStem.type === '상생') goods.push('일간이 서로의 기운을 살려 함께 있을 때 기운이 차올라요.');
-  if (dBranch.type === '삼합') goods.push('일지가 같은 삼합이라 목표와 가치관이 잘 통해요.');
-  if (dStem.type === '같은 오행') goods.push('일간이 같은 오행이라 생각의 결이 비슷해요.');
-  if (balancePts >= 7) goods.push('오행 분포가 고르게 닮아 말이 잘 통하는 사이예요.');
+  if (dStem.type === '천간합') goods.push(tx('일간 ' + STEMS[pa[2].stem] + '·' + STEMS[pb[2].stem] + '이 천간합을 이뤄 처음부터 끌림이 좋아요.', 'Your Day Masters ' + STEMS[pa[2].stem] + ' and ' + STEMS[pb[2].stem] + ' form a Stem Harmony — there is a strong pull from the start.'));
+  if (dBranch.type === '육합') goods.push(tx('일지가 육합이라 일상의 리듬이 잘 맞아요.', 'Your day branches form a Six Harmony, so your daily rhythms fit well together.'));
+  if (dStem.type === '상생') goods.push(tx('일간이 서로의 기운을 살려 함께 있을 때 기운이 차올라요.', 'Your Day Masters generate each other — you feel energized when you are together.'));
+  if (dBranch.type === '삼합') goods.push(tx('일지가 같은 삼합이라 목표와 가치관이 잘 통해요.', 'Your day branches share a Three Harmony, so your goals and values line up.'));
+  if (dStem.type === '같은 오행') goods.push(tx('일간이 같은 오행이라 생각의 결이 비슷해요.', 'Your Day Masters share an element, so you think along similar lines.'));
+  if (balancePts >= 7) goods.push(tx('오행 분포가 고르게 닮아 말이 잘 통하는 사이예요.', 'Your Five Elements are evenly matched, so conversation flows easily.'));
   if (fills.length && goods.length < 3) {
     goods.push(fills[0].by === 'A'
-      ? ELEM_KO[fills[0].e] + ' 기운이 상대에게 부족한 부분을 채워 줘요.'
-      : '상대의 ' + ELEM_KO[fills[0].e] + ' 기운이 내게 부족한 부분을 채워 줘요.');
+      ? tx(ELEM_KO[fills[0].e] + ' 기운이 상대에게 부족한 부분을 채워 줘요.', 'Your ' + ELEM_EN[fills[0].e] + ' energy fills in what your partner is missing.')
+      : tx('상대의 ' + ELEM_KO[fills[0].e] + ' 기운이 내게 부족한 부분을 채워 줘요.', 'Their ' + ELEM_EN[fills[0].e] + ' energy fills in what you are missing.'));
   }
-  if (goods.length < 2) goods.push('기본 궁합이 단단해 시간이 갈수록 정이 깊어지는 사이예요.');
-  if (goods.length < 2) goods.push('서로 다른 점을 배우는 재미가 있어요.');
+  if (goods.length < 2) goods.push(tx('기본 궁합이 단단해 시간이 갈수록 정이 깊어지는 사이예요.', 'A solid foundation — this bond deepens with time.'));
+  if (goods.length < 2) goods.push(tx('서로 다른 점을 배우는 재미가 있어요.', 'There is real fun in learning from your differences.'));
   goods.length = Math.min(goods.length, 3);
 
-  if (dStem.type === '천간충') cautions.push('일간이 충을 이뤄 말이 날카로워지면 바로 풀어 주세요.');
-  if (dStem.type === '상극') cautions.push('일간이 서로 누르는 상극이라 고집을 부리면 지칠 수 있어요.');
-  if (dBranch.type === '충') cautions.push('일지가 충이라 생활 습관과 취향에서 차이가 날 수 있어요.');
-  if (dBranch.type === '형') cautions.push('일지가 형을 이뤄 약속이나 돈 문제에 예민해지기 쉬워요.');
+  if (dStem.type === '천간충') cautions.push(tx('일간이 충을 이뤄 말이 날카로워지면 바로 풀어 주세요.', 'Your Day Masters clash — when words get sharp, clear it up right away.'));
+  if (dStem.type === '상극') cautions.push(tx('일간이 서로 누르는 상극이라 고집을 부리면 지칠 수 있어요.', 'Your Day Masters overcome each other, so stubbornness can wear you out.'));
+  if (dBranch.type === '충') cautions.push(tx('일지가 충이라 생활 습관과 취향에서 차이가 날 수 있어요.', 'Your day branches clash, so daily habits and tastes may differ.'));
+  if (dBranch.type === '형') cautions.push(tx('일지가 형을 이뤄 약속이나 돈 문제에 예민해지기 쉬워요.', 'Your day branches form a Punishment — be careful with promises and money.'));
   if (balancePts <= 4) {
     let worst = 0, wv = -1;
     for (let e = 0; e < 5; e++) {
       const v = Math.abs(A.counts[e] / A.total - B.counts[e] / B.total);
       if (v > wv) { wv = v; worst = e; }
     }
-    cautions.push(ELEM_KO[worst] + ' 기운의 온도차가 커서 감정의 속도를 맞춰 보면 좋아요.');
+    cautions.push(tx(ELEM_KO[worst] + ' 기운의 온도차가 커서 감정의 속도를 맞춰 보면 좋아요.', 'Your ' + ELEM_EN[worst] + ' energies differ a lot — try to match each other\'s emotional pace.'));
   }
-  if (cautions.length < 2) cautions.push('바쁠 때 연락이 뜸해지면 서운할 수 있어요. 짧게라도 안부를 전해요.');
-  if (cautions.length < 2) cautions.push('가족·친구 이야기는 서두르지 말고 천천히 나눠요.');
+  if (cautions.length < 2) cautions.push(tx('바쁠 때 연락이 뜸해지면 서운할 수 있어요. 짧게라도 안부를 전해요.', 'When things get busy, a quiet week can feel lonely — send a short hello anyway.'));
+  if (cautions.length < 2) cautions.push(tx('가족·친구 이야기는 서두르지 말고 천천히 나눠요.', 'Take talk about family and friends slowly at first.'));
   cautions.length = Math.min(cautions.length, 3);
 
   // 항목별 궁합 (프로토타입 점수, 0~100)
   const cl = v => Math.max(20, Math.min(98, Math.round(v)));
   const subs = [
-    { k: '성격', v: cl(52 + dStem.pts * 1.8 + balancePts * 1.2) },
-    { k: '대화', v: cl(52 + stemAll * 0.9 + (dStem.type === '천간합' ? 8 : 0) + (dStem.type === '상생' ? 5 : 0)) },
-    { k: '생활 리듬', v: cl(52 + branchAll * 0.9 + dBranch.pts * 0.8 + fillPts * 1.3) },
-    { k: '재물관', v: cl(46 + Math.min(A.counts[2], B.counts[2]) * 5 + Math.min(A.counts[3], B.counts[3]) * 5 + (dBranch.type === '육합' ? 8 : 0) - (dBranch.type === '충' ? 8 : 0) + (dStem.type === '천간합' ? 6 : 0)) },
-    { k: '끌림', v: cl(46 + dStem.pts * 1.6 + dBranch.pts * 1.7 + fillPts + (dStem.type === '천간합' ? 6 : 0) + (dBranch.type === '육합' ? 6 : 0)) }
+    { k: tx('성격', 'Personality'), v: cl(52 + dStem.pts * 1.8 + balancePts * 1.2) },
+    { k: tx('대화', 'Conversation'), v: cl(52 + stemAll * 0.9 + (dStem.type === '천간합' ? 8 : 0) + (dStem.type === '상생' ? 5 : 0)) },
+    { k: tx('생활 리듬', 'Daily rhythm'), v: cl(52 + branchAll * 0.9 + dBranch.pts * 0.8 + fillPts * 1.3) },
+    { k: tx('재물관', 'Money mindset'), v: cl(46 + Math.min(A.counts[2], B.counts[2]) * 5 + Math.min(A.counts[3], B.counts[3]) * 5 + (dBranch.type === '육합' ? 8 : 0) - (dBranch.type === '충' ? 8 : 0) + (dStem.type === '천간합' ? 6 : 0)) },
+    { k: tx('끌림', 'Attraction'), v: cl(46 + dStem.pts * 1.6 + dBranch.pts * 1.7 + fillPts + (dStem.type === '천간합' ? 6 : 0) + (dBranch.type === '육합' ? 6 : 0)) }
   ];
 
   return { score, band, summary, keyLine, goods, cautions, subs, rowRels, dStem, dBranch, balancePts, fillPts, crossPts };
@@ -1061,22 +1377,44 @@ const RAW_PROFILES = [
   { id: 'p9', name: '최강훈', gender: '남', date: '1969-06-22', time: '', unknown: true,  region: '춘천', area: '춘천 후평동', job: '자동차 정비소 운영', bio: '정비소를 20년째 굴리고 있어요. 배드민턴과 낚시, 자전거를 좋아합니다.' },
   { id: 'p10', name: '김혜련', gender: '여', date: '1976-07-14', time: '11:40', unknown: false, region: '수도권', area: '경기 성남시 분당구', job: '간호사 24년차', bio: '사람 챙기길 좋아해요. 베란다 텃밭과 드라마, 저녁 산책이 낙입니다.' }
 ];
-/* 샘플 프로필: 가상 인물 — 실제 가입자 프로필과 합쳐서 추천 목록에 쓰되 sample:true 로 표시한다 */
-const SAMPLE_PROFILES = RAW_PROFILES.map(p => Object.assign({}, p, { sample: true, saju: computeSaju(p.date, p.time, p.unknown) }));
+/* 영어 화면용 샘플 프로필 (가상 인물, 50대, 한국에 사는 영어권 외국인 구성)
+   이름·지역·직업·소개만 다르고, 사주 계산과 점수 로직은 한국어 샘플과 똑같이 쓴다. */
+const RAW_PROFILES_EN = [
+  { id: 'p1', name: 'Maya Thompson', gender: '여', date: '1972-01-17', time: '', unknown: true,  region: '서울', area: 'Itaewon, Seoul', job: 'English teacher, 14 years', bio: 'Says what she means and never holds a grudge. Loves travel, yoga and finding good tacos.' },
+  { id: 'p2', name: 'Sofia Reyes', gender: '여', date: '1976-08-21', time: '', unknown: true,  region: '서울', area: 'Hongdae, Seoul', job: 'Café owner, 12 years', bio: 'Bright laugh and always up for coffee or an art show. Loves quiet walks in the park.' },
+  { id: 'p3', name: 'Chloe Bennett', gender: '여', date: '1974-05-29', time: '14:20', unknown: false, region: '서울', area: 'Songpa, Seoul', job: 'Librarian', bio: 'Loves talking about books. Weekends are for riverside walks and browsing markets.' },
+  { id: 'p4', name: 'Priya Sharma', gender: '여', date: '1973-10-02', time: '09:10', unknown: false, region: '서울', area: 'Yeouido, Seoul', job: 'Banking analyst, 20 years', bio: 'Calm and organized. Recently hooked on swimming and jazz concerts.' },
+  { id: 'p5', name: 'Grace Nakamura', gender: '여', date: '1975-03-18', time: '06:40', unknown: false, region: '서울', area: 'Nowon, Seoul', job: 'School office manager, 22 years', bio: "Surrounded by kids' laughter all day. Into cooking, hiking and karaoke nights." },
+  { id: 'p6', name: "Liam O'Connor", gender: '남', date: '1973-03-12', time: '07:30', unknown: false, region: '서울', area: 'Jamsil, Seoul', job: 'Construction site manager, 22 years', bio: 'Loves hiking and never misses an appointment. Weekends: pork belly and a cold beer.' },
+  { id: 'p7', name: 'Ethan Park', gender: '남', date: '1971-11-05', time: '21:00', unknown: false, region: '서울', area: 'Junggye, Seoul', job: 'Middle school math teacher', bio: 'A good listener. Into fishing, history books and cycling.' },
+  { id: 'p8', name: 'Hannah Wilson', gender: '여', date: '1974-12-03', time: '', unknown: true,  region: '춘천', area: 'Chuncheon, Gangwon', job: 'School health teacher', bio: 'A regular at the neighborhood bakery. Loves chatting on walks by the lake.' },
+  { id: 'p9', name: 'Noah Williams', gender: '남', date: '1969-06-22', time: '', unknown: true,  region: '춘천', area: 'Chuncheon, Gangwon', job: 'Auto repair shop owner', bio: 'Has run his own repair shop for 20 years. Into badminton, fishing and biking.' },
+  { id: 'p10', name: 'Emily Carter', gender: '여', date: '1976-07-14', time: '11:40', unknown: false, region: '수도권', area: 'Bundang, Gyeonggi', job: 'Nurse, 24 years', bio: 'Loves taking care of people. Happiest with her balcony garden, TV dramas and evening walks.' }
+];
+/* 샘플 프로필: 가상 인물 — 실제 가입자 프로필과 합쳐서 추천 목록에 쓰되 sample:true 로 표시한다.
+   표시 이름·지역·직업은 언어별로 따로 두고, 사주 계산은 아래 한 가지 함수를 똑같이 쓴다. */
+function toSampleProfiles(list) {
+  return list.map(p => Object.assign({}, p, { sample: true, saju: computeSaju(p.date, p.time, p.unknown) }));
+}
+const SAMPLE_PROFILES_KO = toSampleProfiles(RAW_PROFILES);
+const SAMPLE_PROFILES_EN = toSampleProfiles(RAW_PROFILES_EN);
+function sampleProfiles() { return LANG === 'en' ? SAMPLE_PROFILES_EN : SAMPLE_PROFILES_KO; }
 
 /* ============================================================
    저장소 · 상태
    - 게스트 '내 사주' 값은 기존처럼 필드마다 my.* 키를 따로 둔다. 페이지가 열릴 때 저장값을 덮어쓰지 않는다.
    - 가입 계정·세션·가입자 프로필은 아래 Store가 맡는다. 화면 코드는 Store만 부른다.
    ============================================================ */
-const ME_DEFAULTS = {
-  nick: '테리',
-  gender: '남',
-  date: '1982-02-01',   // 프로필에 있는 생일(양력). 바꿀 수 있음.
-  time: '',
-  timeUnknown: '1',
-  region: '서울'        // 초기 서비스 지역: 서울
-};
+function meDefaults() {
+  return {
+    nick: tx('테리', 'Terry'),
+    gender: '남',
+    date: '1982-02-01',   // 프로필에 있는 생일(양력). 바꿀 수 있음.
+    time: '',
+    timeUnknown: '1',
+    region: '서울'        // 초기 서비스 지역: 서울
+  };
+}
 const OTHER_DEFAULTS = { nick: '', gender: '여', date: '', time: '', timeUnknown: '1' };
 
 function lsGet(key, fallback) {
@@ -1105,13 +1443,14 @@ function normalizeProfile(p) {
   };
 }
 function readGuestProfile() {
+  const d = meDefaults();
   return normalizeProfile({
-    nick: lsGet('my.nick', ME_DEFAULTS.nick),
-    gender: lsGet('my.gender', ME_DEFAULTS.gender),
-    date: lsGet('my.date', ME_DEFAULTS.date),
-    time: lsGet('my.time', ME_DEFAULTS.time),
-    timeUnknown: lsGet('my.timeUnknown', ME_DEFAULTS.timeUnknown) === '1',
-    region: lsGet('my.region', ME_DEFAULTS.region),
+    nick: lsGet('my.nick', d.nick),
+    gender: lsGet('my.gender', d.gender),
+    date: lsGet('my.date', d.date),
+    time: lsGet('my.time', d.time),
+    timeUnknown: lsGet('my.timeUnknown', d.timeUnknown) === '1',
+    region: lsGet('my.region', d.region),
     area: lsGet('my.area', ''),
     job: lsGet('my.job', ''),
     bio: lsGet('my.bio', '')
@@ -1231,10 +1570,10 @@ const Store = (() => {
       async signUp({ email, password, profile }) {
         const em = String(email || '').trim();
         const emKey = em.toLowerCase();
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return { ok: false, error: '이메일 주소를 다시 확인해 주세요.' };
-        if (String(password || '').length < 6) return { ok: false, error: '비밀번호는 6자 이상으로 정해 주세요.' };
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return { ok: false, error: tx('이메일 주소를 다시 확인해 주세요.', 'Please check your email address.') };
+        if (String(password || '').length < 6) return { ok: false, error: tx('비밀번호는 6자 이상으로 정해 주세요.', 'Please use a password of at least 6 characters.') };
         const users = await readUsers();
-        if (users.some(u => u.emailKey === emKey)) return { ok: false, error: '이미 가입된 이메일이에요. 로그인해 주세요.' };
+        if (users.some(u => u.emailKey === emKey)) return { ok: false, error: tx('이미 가입된 이메일이에요. 로그인해 주세요.', 'That email is already registered. Please log in.') };
         const salt = makeSalt();
         const user = {
           id: 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
@@ -1244,19 +1583,19 @@ const Store = (() => {
           profile: normalizeProfile(profile)
         };
         users.push(user);
-        if (!(await writeUsers(users))) return { ok: false, error: '이 브라우저에 저장하지 못했어요. 저장 공간을 확인해 주세요.' };
+        if (!(await writeUsers(users))) return { ok: false, error: tx('이 브라우저에 저장하지 못했어요. 저장 공간을 확인해 주세요.', "Couldn't save in this browser. Please check your storage space.") };
         await writeSession({ userId: user.id, email: user.email, issuedAt: Date.now() });
         return { ok: true, user: publicUser(user) };
       },
       // ★ 서버 연결 지점: POST /api/auth/login
       async signIn({ email, password }) {
         const emKey = String(email || '').trim().toLowerCase();
-        if (!emKey) return { ok: false, error: '이메일을 넣어 주세요.' };
-        if (!password) return { ok: false, error: '비밀번호를 넣어 주세요.' };
+        if (!emKey) return { ok: false, error: tx('이메일을 넣어 주세요.', 'Enter your email.') };
+        if (!password) return { ok: false, error: tx('비밀번호를 넣어 주세요.', 'Enter your password.') };
         const users = await readUsers();
         const u = users.find(x => x.emailKey === emKey);
-        if (!u) return { ok: false, error: '이 이메일로 가입한 계정이 없어요.' };
-        if (u.passHash !== hashPassword(password, u.salt)) return { ok: false, error: '비밀번호가 맞지 않아요.' };
+        if (!u) return { ok: false, error: tx('이 이메일로 가입한 계정이 없어요.', 'No account is registered with this email.') };
+        if (u.passHash !== hashPassword(password, u.salt)) return { ok: false, error: tx('비밀번호가 맞지 않아요.', 'Incorrect password.') };
         await writeSession({ userId: u.id, email: u.email, issuedAt: Date.now() });
         return { ok: true, user: publicUser(u) };
       },
@@ -1275,12 +1614,12 @@ const Store = (() => {
           if (!saju) return null;
           return {
             id: 'u:' + u.id, ownerId: u.id, sample: false,
-            name: pr.nick || '회원', gender: pr.gender, date: pr.date, time: pr.time,
+            name: pr.nick || tx('회원', 'Member'), gender: pr.gender, date: pr.date, time: pr.time,
             unknown: pr.timeUnknown, region: pr.region, area: pr.area, job: pr.job, bio: pr.bio,
             saju
           };
         }).filter(Boolean);
-        return SAMPLE_PROFILES.concat(real);
+        return sampleProfiles().concat(real);
       },
       // ★ 서버 연결 지점: GET /api/me/profile (비로그인 시 null → 게스트 값 사용)
       async myProfile() {
@@ -1300,7 +1639,7 @@ const Store = (() => {
           if (i >= 0) {
             users[i].profile = p;
             const ok = await writeUsers(users);
-            return ok ? { ok: true, user: publicUser(users[i]) } : { ok: false, error: '저장하지 못했어요.' };
+            return ok ? { ok: true, user: publicUser(users[i]) } : { ok: false, error: tx('저장하지 못했어요.', "Couldn't save.") };
           }
         }
         writeGuestProfile(p);   // 게스트: 기존처럼 my.* 키에 저장
@@ -1385,18 +1724,19 @@ function renderAcctBar() {
   const bar = $('#acctBar');
   if (!bar) return;
   if (state.user) {
+    const nick = esc(state.user.profile.nick || tx('회원', 'Member'));
     bar.innerHTML =
-      '<span class="acct-who"><strong>' + esc(state.user.profile.nick || '회원') + '</strong>님 로그인됨</span>' +
+      '<span class="acct-who">' + tx('<strong>' + nick + '</strong>님 로그인됨', 'Signed in as <strong>' + nick + '</strong>') + '</span>' +
       '<span class="acct-btns">' +
-        '<button class="btn-mini" type="button" data-goto="me">내 프로필</button>' +
-        '<button class="btn-mini" type="button" data-auth-action="logout">로그아웃</button>' +
+        '<button class="btn-mini" type="button" data-goto="me">' + tx('내 프로필', 'My profile') + '</button>' +
+        '<button class="btn-mini" type="button" data-auth-action="logout">' + tx('로그아웃', 'Log out') + '</button>' +
       '</span>';
   } else {
     bar.innerHTML =
-      '<span class="acct-who">게스트로 둘러보는 중</span>' +
+      '<span class="acct-who">' + tx('게스트로 둘러보는 중', 'Browsing as a guest') + '</span>' +
       '<span class="acct-btns">' +
-        '<button class="btn-mini" type="button" data-auth-open="login">로그인</button>' +
-        '<button class="btn-mini btn-mini-key" type="button" data-auth-open="signup">회원가입</button>' +
+        '<button class="btn-mini" type="button" data-auth-open="login">' + tx('로그인', 'Log in') + '</button>' +
+        '<button class="btn-mini btn-mini-key" type="button" data-auth-open="signup">' + tx('회원가입', 'Sign up') + '</button>' +
       '</span>';
   }
 }
@@ -1414,12 +1754,16 @@ function showFormErr(sel, msg) {
   el.textContent = msg || '';
   el.hidden = !msg;
 }
+function updateAuthHeading() {
+  const isSignup = authMode === 'signup';
+  $('#authTitle').textContent = isSignup ? tx('회원가입', 'Sign up') : tx('로그인', 'Log in');
+  $('#authSub').textContent = isSignup
+    ? tx('이메일과 비밀번호로 계정을 만들고, 내 사주 정보를 넣으면 내 프로필이 추천 목록에 함께 보여요.', "Create an account with your email and password, add your Four Pillars, and your profile will appear in Today's Picks.")
+    : tx('가입한 이메일과 비밀번호를 넣어 주세요.', 'Enter the email and password you signed up with.');
+}
 function renderAuth() {
   const isSignup = authMode === 'signup';
-  $('#authTitle').textContent = isSignup ? '회원가입' : '로그인';
-  $('#authSub').textContent = isSignup
-    ? '이메일과 비밀번호로 계정을 만들고, 내 사주 정보를 넣으면 내 프로필이 추천 목록에 함께 보여요.'
-    : '가입한 이메일과 비밀번호를 넣어 주세요.';
+  updateAuthHeading();
   $$('.auth-tab').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.authMode === 'signup') === isSignup)));
   $('#loginForm').hidden = isSignup;
   $('#signupForm').hidden = !isSignup;
@@ -1446,7 +1790,7 @@ function prefillSignupForm() {
   $('#suJob').value = g.job;
   $('#suBio').value = g.bio;
 }
-async function afterAuth(user, welcome) {
+async function afterAuth(user, kind) {
   sessionStorage.removeItem('ui.region');   // 골라 둔 지역 칩을 지우고 내 지역을 따른다
   await refreshStore();
   syncMeForm();
@@ -1454,7 +1798,10 @@ async function afterAuth(user, welcome) {
   renderMeResult();
   renderHome();
   showTab('home');
-  toast((user.profile.nick || '회원') + welcome);
+  const nick = user.profile.nick || tx('회원', 'Member');
+  toast(kind === 'signup'
+    ? tx(nick + '님, 가입 완료! 추천 목록에 내 프로필이 보여요', 'Welcome, ' + nick + '! Your profile now appears in Today\'s Picks.')
+    : tx(nick + '님, 다시 오신 걸 환영해요', 'Welcome back, ' + nick + '!'));
 }
 async function doLogout() {
   await Store.auth.signOut();
@@ -1464,12 +1811,13 @@ async function doLogout() {
   syncOtherForm();
   renderMeResult();
   if (currentScreen === 'home') renderHome();
-  toast('로그아웃했어요. 게스트로 둘러봐요');
+  toast(tx('로그아웃했어요. 게스트로 둘러봐요', "Logged out. You're browsing as a guest now."));
 }
 
 /* ---------- 내 사주 카드 ---------- */
+function pillarNames() { return tx(['년주', '월주', '일주', '시주'], ['Year', 'Month', 'Day', 'Hour']); }
 function pillarsHTML(s) {
-  const names = ['년주', '월주', '일주', '시주'];
+  const names = pillarNames();
   let h = '<div class="pillars">';
   for (let i = 0; i < 4; i++) {
     const p = s.pillars[i];
@@ -1477,10 +1825,10 @@ function pillarsHTML(s) {
     h += '<div class="p-label">' + names[i] + '</div>';
     if (p) {
       const es = STEM_ELEM[p.stem], eb = BRANCH_ELEM[p.branch];
-      h += '<div class="p-cell"><span class="hanja p-char">' + STEMS[p.stem] + '</span><span class="p-elem el-' + es + '">' + ELEM_KO[es] + '</span></div>';
-      h += '<div class="p-cell"><span class="hanja p-char">' + BRANCHES[p.branch] + '</span><span class="p-elem el-' + eb + '">' + ELEM_KO[eb] + '</span></div>';
+      h += '<div class="p-cell"><span class="hanja p-char">' + STEMS[p.stem] + '</span><span class="p-elem el-' + es + '">' + elemName(es) + '</span></div>';
+      h += '<div class="p-cell"><span class="hanja p-char">' + BRANCHES[p.branch] + '</span><span class="p-elem el-' + eb + '">' + elemName(eb) + '</span></div>';
     } else {
-      h += '<div class="p-cell p-cell-empty"><span>시각<br>모름</span></div>';
+      h += '<div class="p-cell p-cell-empty"><span>' + tx('시각<br>모름', 'Time<br>unknown') + '</span></div>';
     }
     h += '</div>';
   }
@@ -1492,18 +1840,19 @@ function elemBarsHTML(counts, maxC) {
   for (let i = 0; i < 5; i++) {
     const w = Math.round(counts[i] / max * 100);
     h += '<div class="ebar-row">' +
-      '<span class="ebar-name">' + ELEM_KO[i] + ' <span class="quiet-note">' + ELEM_HANJA[i] + '</span></span>' +
+      '<span class="ebar-name">' + elemName(i) + ' <span class="quiet-note">' + ELEM_HANJA[i] + '</span></span>' +
       '<div class="ebar-track"><div class="ebar-fill" style="width:' + (counts[i] ? Math.max(w, 6) : 0) + '%"></div></div>' +
-      '<span class="ebar-num">' + counts[i] + '개</span>' +
+      '<span class="ebar-num">' + counts[i] + tx('개', '') + '</span>' +
       '</div>';
   }
   return h + '</div>';
 }
 function traitLine(s) {
-  let line = DAY_STEM_TRAIT[s.dayStem];
-  const tops = s.topElems.map(i => ELEM_KO[i]).join('·');
-  if (s.topElems.length === 1) line += ' ' + ELEM_HANJA[s.topElems[0]] + '(' + tops + ') 기운이 가장 많아 ' + ELEM_TRAIT[s.topElems[0]] + '이 앞서요.';
-  else line += ' ' + tops + ' 기운이 고르게 많아요.';
+  let line = tx(DAY_STEM_TRAIT[s.dayStem], DAY_STEM_TRAIT_EN[s.dayStem]);
+  const tops = s.topElems.map(i => tx(ELEM_KO[i], ELEM_EN[i])).join(tx('·', ' & '));
+  if (s.topElems.length === 1) line += ' ' + tx(ELEM_HANJA[s.topElems[0]] + '(' + tops + ') 기운이 가장 많아 ' + ELEM_TRAIT[s.topElems[0]] + '이 앞서요.',
+    ELEM_HANJA[s.topElems[0]] + ' (' + tops + ') is your strongest element, so ' + ELEM_TRAIT_EN[s.topElems[0]] + ' leads the way.');
+  else line += ' ' + tx(tops + ' 기운이 고르게 많아요.', tops + ' are evenly strong in your chart.');
   return line;
 }
 function renderMeResult(syncForm) {
@@ -1511,28 +1860,32 @@ function renderMeResult(syncForm) {
   const s = computeSaju(my.date, my.time, my.timeUnknown);
   const root = $('#meResult');
   if (!s) {
-    root.innerHTML = '<div class="card"><p class="home-empty">생년월일을 넣으면 내 사주가 여기에 보여요.</p></div>';
+    root.innerHTML = '<div class="card"><p class="home-empty">' + tx('생년월일을 넣으면 내 사주가 여기에 보여요.', 'Your Four Pillars will appear here once you enter your birth date.') + '</p></div>';
     return;
   }
-  const name = my.nick || '나';
-  const gLabel = my.gender === '여' ? '여성' : '남성';
+  const name = my.nick || tx('나', 'Me');
+  const gLabel = genderLabel(my.gender);
   const age = ageOf(my.date);
-  const regionLabel = my.region;
+  const rLabel = regionLabel(my.region);
   root.innerHTML =
     '<div class="card me-card">' +
       '<div class="me-head">' +
         '<div><div class="me-name">' + esc(name) + '</div>' +
-        '<div class="me-sub">' + gLabel + ' · 만 ' + age + '세 · ' + esc(regionLabel) + '</div></div>' +
-        '<span class="zodiac-tag">' + s.zodiac + '띠</span>' +
+        '<div class="me-sub">' + gLabel + ' · ' + ageLabel(age) + ' · ' + esc(rLabel) + '</div></div>' +
+        '<span class="zodiac-tag">' + zodiacLabel(s.zodiac) + '</span>' +
       '</div>' +
       pillarsHTML(s) +
       '<p class="trait-line">' + esc(traitLine(s)) + '</p>' +
-      '<div class="card-title" style="font-size:17px;margin-bottom:4px">오행 분포 <span class="quiet-note">글자 ' + s.total + '개 기준</span></div>' +
+      '<div class="card-title" style="font-size:17px;margin-bottom:4px">' + tx('오행 분포', 'Five Elements balance') + ' <span class="quiet-note">' + tx('글자 ' + s.total + '개 기준', 'based on ' + s.total + ' characters') + '</span></div>' +
       elemBarsHTML(s.counts, 4) +
-      '<p class="calc-note">프로토타입이라 입춘·절기 경계는 근사치예요. 일주는 60갑자 기준일로 계산했고, 양력만 지원해요.' +
-        (s.hasTime ? '' : ' 태어난 시각을 모르면 시주를 빼고 세 기둥으로 봐요.') + '</p>' +
+      '<p class="calc-note">' + tx(
+        '프로토타입이라 입춘·절기 경계는 근사치예요. 일주는 60갑자 기준일로 계산했고, 양력만 지원해요.' +
+          (s.hasTime ? '' : ' 태어난 시각을 모르면 시주를 빼고 세 기둥으로 봐요.'),
+        'Four Pillars (사주) is the traditional East Asian reading of your birth year, month, day and hour. This is a prototype, so the start of spring (Ipchun) and other solar-term boundaries are approximate. The Day Pillar is calculated from the 60-cycle reference date, and only Gregorian (solar) calendar dates are supported.' +
+          (s.hasTime ? '' : " If you don't know your birth time, the Hour Pillar is left out and the reading uses three pillars.")
+      ) + '</p>' +
     '</div>' +
-    '<button class="btn btn-primary" type="button" data-goto="home">오늘의 추천 보러 가기</button>';
+    '<button class="btn btn-primary" type="button" data-goto="home">' + tx('오늘의 추천 보러 가기', "See Today's Picks") + '</button>';
   if (syncForm) renderHome(); // 홈 요약 갱신
 }
 
@@ -1545,23 +1898,29 @@ function relBadge(r) {
 function renderHome() {
   const my = getMy();
   const mySaju = computeSaju(my.date, my.time, my.timeUnknown);
-  const myName = my.nick || '나';
+  const myName = my.nick || tx('나', 'Me');
   // 날짜
   const now = new Date();
   const wd = ['일', '월', '화', '수', '목', '금', '토'][now.getDay()];
-  $('#homeDate').textContent = (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + wd + '요일 · ' + myName + '님의 오늘의 인연';
+  $('#homeDate').textContent = tx(
+    (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + wd + '요일 · ' + myName + '님의 오늘의 인연',
+    WEEKDAYS_EN[now.getDay()] + ', ' + MONTHS_EN[now.getMonth()] + ' ' + now.getDate() + " · Today's matches for " + myName
+  );
 
   // 내 사주 요약 띠
   const strip = $('#homeMy');
   if (mySaju) {
     strip.innerHTML =
-      '<div><div class="ms-title">내 사주 · ' + esc(myName) + '</div>' +
-      '<div class="ms-body"><span class="hanja">' + gzStr(mySaju.yearP) + '</span>년 ' + mySaju.zodiac + '띠 · 일주 <span class="hanja">' + gzStr(mySaju.dayP) + '</span> · ' + esc(my.region) + '</div></div>' +
-      '<button class="btn-mini" type="button" data-goto="me">바꾸기</button>';
+      '<div><div class="ms-title">' + tx('내 사주 · ' + esc(myName), 'My Four Pillars · ' + esc(myName)) + '</div>' +
+      '<div class="ms-body">' + tx(
+        '<span class="hanja">' + gzStr(mySaju.yearP) + '</span>년 ' + mySaju.zodiac + '띠 · 일주 <span class="hanja">' + gzStr(mySaju.dayP) + '</span> · ' + esc(my.region),
+        '<span class="hanja">' + gzStr(mySaju.yearP) + '</span> · ' + zodiacLabel(mySaju.zodiac) + ' · Day Pillar <span class="hanja">' + gzStr(mySaju.dayP) + '</span> · ' + esc(regionLabel(my.region))
+      ) + '</div></div>' +
+      '<button class="btn-mini" type="button" data-goto="me">' + tx('바꾸기', 'Edit') + '</button>';
   } else {
     strip.innerHTML =
-      '<div><div class="ms-title">아직 내 사주가 없어요</div><div class="ms-body">생년월일을 넣으면 궁합 점수가 보여요.</div></div>' +
-      '<button class="btn-mini" type="button" data-goto="me">넣기</button>';
+      '<div><div class="ms-title">' + tx('아직 내 사주가 없어요', 'No Four Pillars yet') + '</div><div class="ms-body">' + tx('생년월일을 넣으면 궁합 점수가 보여요.', 'Enter your birth date to see compatibility scores.') + '</div></div>' +
+      '<button class="btn-mini" type="button" data-goto="me">' + tx('넣기', 'Add') + '</button>';
   }
 
   // 지역 칩 (개수 포함) — 샘플 10명 + 실제 가입자 프로필을 합친 목록 기준
@@ -1572,7 +1931,7 @@ function renderHome() {
   const chipDefs = ['전체'].concat(REGIONS);
   $('#regionChips').innerHTML = chipDefs.map(r =>
     '<button class="chip" type="button" data-region="' + r + '" aria-pressed="' + (r === cur) + '">' +
-      r + ' <span class="count">' + counts[r] + '</span></button>'
+      regionLabel(r) + ' <span class="count">' + counts[r] + '</span></button>'
   ).join('');
 
   // 목록
@@ -1594,7 +1953,7 @@ function renderHome() {
   }
   const listEl = $('#homeList');
   if (!list.length) {
-    listEl.innerHTML = '<div class="card home-empty">이 지역에는 아직 추천 프로필이 없어요. 다른 지역을 눌러 보세요.</div>';
+    listEl.innerHTML = '<div class="card home-empty">' + tx('이 지역에는 아직 추천 프로필이 없어요. 다른 지역을 눌러 보세요.', 'No recommended profiles in this region yet. Try another region.') + '</div>';
     return;
   }
   listEl.innerHTML = list.map(({ p, score }) => {
@@ -1602,18 +1961,18 @@ function renderHome() {
     const age = ageOf(p.date);
     const mine = !p.sample && state.user && p.ownerId === state.user.id;
     // 프로필 출처 표시: 샘플은 늘 '샘플', 실제 가입자는 '가입자' 또는 '내 프로필'
-    const tag = p.sample ? '<span class="tag tag-sample">샘플</span>'
-      : mine ? '<span class="tag tag-mine">내 프로필</span>'
-      : '<span class="tag tag-real">가입자</span>';
+    const tag = p.sample ? '<span class="tag tag-sample">' + tx('샘플', 'Sample') + '</span>'
+      : mine ? '<span class="tag tag-mine">' + tx('내 프로필', 'My profile') + '</span>'
+      : '<span class="tag tag-real">' + tx('가입자', 'Member') + '</span>';
     const sub = [p.area, p.job].filter(Boolean).join(' · ');
     return '<button class="profile-card' + (mine ? ' is-mine' : '') + '" type="button" data-pid="' + esc(p.id) + '">' +
       '<span class="pc-top"><span class="pc-name">' + esc(p.name) + ' ' + tag + '</span>' +
-      '<span class="pc-meta">' + p.gender + ' · 만 ' + age + '세</span></span>' +
+      '<span class="pc-meta">' + genderShort(p.gender) + ' · ' + ageLabel(age) + '</span></span>' +
       (sub ? '<span class="pc-sub">' + esc(sub) + '</span>' : '') +
       (p.bio ? '<span class="pc-bio">' + esc(p.bio) + '</span>' : '') +
       '<span class="pc-foot">' +
-        '<span class="pc-saju">일주 <span class="hanja">' + gzStr(s.dayP) + '</span> · ' + s.zodiac + '띠</span>' +
-        (score != null ? '<span class="score-chip">궁합 ' + score + '점</span>' : '') +
+        '<span class="pc-saju">' + tx('일주 <span class="hanja">' + gzStr(s.dayP) + '</span> · ' + s.zodiac + '띠', 'Day Pillar <span class="hanja">' + gzStr(s.dayP) + '</span> · ' + zodiacLabel(s.zodiac)) + '</span>' +
+        (score != null ? '<span class="score-chip">' + tx('궁합 ' + score + '점', 'Match ' + score + '%') + '</span>' : '') +
       '</span></button>';
   }).join('');
 }
@@ -1621,12 +1980,12 @@ function renderHome() {
 /* ---------- 궁합 대시보드 ---------- */
 function elemChartSVG(A, B) {
   const W = 340, H = 6 + 5 * 36 + 4;
-  const left = 62, right = 30, plotW = W - left - right;
+  const left = LANG === 'en' ? 86 : 62, right = 30, plotW = W - left - right;
   const maxC = Math.max(3, ...A.counts, ...B.counts);
-  let s = '<svg class="elem-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="두 사람의 오행 분포 비교 막대그래프">';
+  let s = '<svg class="elem-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + tx('두 사람의 오행 분포 비교 막대그래프', "Bar chart comparing both people's Five Elements") + '">';
   for (let i = 0; i < 5; i++) {
     const y = 6 + i * 36;
-    s += '<text x="0" y="' + (y + 21) + '" class="svg-label">' + ELEM_KO[i] + ' ' + ELEM_HANJA[i] + '</text>';
+    s += '<text x="0" y="' + (y + 21) + '" class="svg-label">' + elemName(i) + ' ' + ELEM_HANJA[i] + '</text>';
     const w1 = Math.max(2, Math.round(A.counts[i] / maxC * plotW));
     const w2 = Math.max(2, Math.round(B.counts[i] / maxC * plotW));
     s += '<rect x="' + left + '" y="' + (y + 3) + '" width="' + plotW + '" height="12" rx="6" class="svg-track"/>';
@@ -1642,16 +2001,17 @@ function lockedCardHTML(nameA, nameB) {
   return '<div class="card locked">' +
     '<div class="locked-head">' +
       '<svg class="glyph" aria-hidden="true"><use href="#glyph-lock"></use></svg>' +
-      '<h3 class="card-title" style="margin:0">상세 궁합 리포트</h3>' +
-      '<span class="soon-tag">준비 중</span>' +
+      '<h3 class="card-title" style="margin:0">' + tx('상세 궁합 리포트', 'Detailed compatibility report') + '</h3>' +
+      '<span class="soon-tag">' + tx('준비 중', 'Coming soon') + '</span>' +
     '</div>' +
     '<div class="locked-lines" aria-hidden="true">' +
-      '<p>' + esc(nameB) + '님과 ' + esc(nameA) + '님이 처음 마주친 계절의 기운은 은은한 봄빛 같아요. 말끝마다 마음 놓는 이유가 숨어 있습니다…</p>' +
-      '<p>다가오는 새해 봄, 두 분 사이에 오래 기다린 온기가 천천히 번집니다…</p>' +
-      '<p>함께 걷고 싶은 길이 하나 생기는 달, 그 길의 방향을 알려 드려요…</p>' +
+      '<p>' + tx(esc(nameB) + '님과 ' + esc(nameA) + '님이 처음 마주친 계절의 기운은 은은한 봄빛 같아요. 말끝마다 마음 놓는 이유가 숨어 있습니다…',
+        esc(nameB) + ' and ' + esc(nameA) + ': the energy of the season when you first met feels like a soft spring light. There is a reason you can relax at the end of every sentence…') + '</p>' +
+      '<p>' + tx('다가오는 새해 봄, 두 분 사이에 오래 기다린 온기가 천천히 번집니다…', 'This coming spring, a long-awaited warmth slowly spreads between you two…') + '</p>' +
+      '<p>' + tx('함께 걷고 싶은 길이 하나 생기는 달, 그 길의 방향을 알려 드려요…', 'A month brings a path you will want to walk together — here is which way it leads…') + '</p>' +
     '</div>' +
-    '<p class="locked-cap">미리보기 문장은 예시예요. 상세 리포트는 건당 1,500원(1,000~3,000원 범위 예정) 또는 월 9,900원 무제한 열람으로 열려요.</p>' +
-    '<button class="btn btn-ghost pay-btn" type="button" data-pay="report">잠금 해제 · 결제 준비 중</button>' +
+    '<p class="locked-cap">' + tx('미리보기 문장은 예시예요. 상세 리포트는 건당 1,500원(1,000~3,000원 범위 예정) 또는 월 9,900원 무제한 열람으로 열려요.', 'These preview lines are examples. The detailed report will open at ₩1,500 per report (planned range ₩1,000–3,000), or with the ₩9,900/month unlimited pass.') + '</p>' +
+    '<button class="btn btn-ghost pay-btn" type="button" data-pay="report">' + tx('잠금 해제 · 결제 준비 중', 'Unlock · Payments coming soon') + '</button>' +
   '</div>';
 }
 
@@ -1660,26 +2020,26 @@ function renderResult() {
   const my = getMy();
   const mySaju = computeSaju(my.date, my.time, my.timeUnknown);
   if (!currentMatch || !currentMatch.other || !currentMatch.other.saju || !mySaju) {
-    root.innerHTML = '<p class="home-empty">궁합을 볼 사주 정보가 없어요.</p>';
+    root.innerHTML = '<p class="home-empty">' + tx('궁합을 볼 사주 정보가 없어요.', 'There is no birth data to compare yet.') + '</p>';
     return;
   }
   const A = mySaju, B = currentMatch.other.saju;
-  const myName = my.nick || '나';
-  const oName = currentMatch.other.nick || '상대';
+  const myName = my.nick || tx('나', 'Me');
+  const oName = currentMatch.other.nick || tx('상대', 'Partner');
   const M = computeMatch(A, B);
-  const backLabel = currentMatch.source === 'match' ? '궁합 입력으로' : '오늘의 추천으로';
+  const backLabel = currentMatch.source === 'match' ? tx('궁합 입력으로', 'Back to match entry') : tx('오늘의 추천으로', "Back to Today's Picks");
 
   // 8자 대조 표
-  const rowNames = ['년주', '월주', '일주', '시주'];
+  const rowNames = pillarNames();
   let cmpRows = '';
   for (let i = 0; i < 4; i++) {
     const mp = A.pillars[i], op = B.pillars[i];
     const meC = mp
       ? '<div class="cmp-chars"><span class="c-char hanja">' + STEMS[mp.stem] + '</span><span class="c-char hanja">' + BRANCHES[mp.branch] + '</span></div>'
-      : '<div class="cmp-chars"><span class="c-char empty">시각 모름</span></div>';
+      : '<div class="cmp-chars"><span class="c-char empty">' + tx('시각 모름', 'Time unknown') + '</span></div>';
     const youC = op
       ? '<div class="cmp-chars"><span class="c-char hanja">' + STEMS[op.stem] + '</span><span class="c-char hanja">' + BRANCHES[op.branch] + '</span></div>'
-      : '<div class="cmp-chars"><span class="c-char empty">시각 모름</span></div>';
+      : '<div class="cmp-chars"><span class="c-char empty">' + tx('시각 모름', 'Time unknown') + '</span></div>';
     const rr = M.rowRels[i];
     const rels = rr ? '<div class="cmp-rel">' + relBadge(rr.stem) + relBadge(rr.branch) + '</div>' : '<div class="cmp-rel"><span class="rel rel-none">·</span></div>';
     cmpRows += '<div class="cmp-row' + (i === 2 ? ' is-day' : '') + '">' +
@@ -1696,22 +2056,22 @@ function renderResult() {
   const notesHTML =
     '<div class="card notes">' +
       '<div class="note-block">' +
-        '<h3 class="note-title good-title">잘 맞는 점</h3>' +
+        '<h3 class="note-title good-title">' + tx('잘 맞는 점', 'What works well') + '</h3>' +
         '<ul class="note-list">' + M.goods.map(g => '<li>' + esc(g) + '</li>').join('') + '</ul>' +
       '</div>' +
       '<div class="note-block">' +
-        '<h3 class="note-title warn-title">조심할 점</h3>' +
+        '<h3 class="note-title warn-title">' + tx('조심할 점', 'Things to watch') + '</h3>' +
         '<ul class="note-list">' + M.cautions.map(c => '<li>' + esc(c) + '</li>').join('') + '</ul>' +
       '</div>' +
     '</div>';
 
-  const myNote = A.hasTime ? '' : ' (' + esc(myName) + '님 시각 모름 · 세 기둥 기준)';
-  const youNote = B.hasTime ? '' : ' (' + esc(oName) + '님 시각 모름 · 세 기둥 기준)';
+  const myNote = A.hasTime ? '' : tx(' (' + esc(myName) + '님 시각 모름 · 세 기둥 기준)', ' (' + esc(myName) + ': time unknown, three pillars)');
+  const youNote = B.hasTime ? '' : tx(' (' + esc(oName) + '님 시각 모름 · 세 기둥 기준)', ' (' + esc(oName) + ': time unknown, three pillars)');
 
   root.innerHTML =
     '<button class="back-btn" type="button" id="resultBack">← ' + backLabel + '</button>' +
-    '<h2 class="sec-title">궁합 대시보드</h2>' +
-    '<p class="sec-sub">' + esc(myName) + ' · ' + esc(oName) + ' · 재미로 보는 궁합이에요</p>' +
+    '<h2 class="sec-title">' + tx('궁합 대시보드', 'Compatibility dashboard') + '</h2>' +
+    '<p class="sec-sub">' + esc(myName) + ' · ' + esc(oName) + ' · ' + tx('재미로 보는 궁합이에요', 'just for fun') + '</p>' +
 
     // 1) 점수 히어로 + 도넛 게이지
     '<div class="card hero-card">' +
@@ -1719,37 +2079,37 @@ function renderResult() {
         '<svg class="glyph" aria-hidden="true"><use href="#glyph-heart"></use></svg>' +
         '<span>' + esc(oName) + '</span></div>' +
       '<div class="donut-wrap">' +
-        '<svg class="donut" viewBox="0 0 220 220" role="img" aria-label="궁합 점수 ' + M.score + '점 (100점 만점)">' +
+        '<svg class="donut" viewBox="0 0 220 220" role="img" aria-label="' + tx('궁합 점수 ' + M.score + '점 (100점 만점)', 'Compatibility score ' + M.score + ' out of 100') + '">' +
           '<circle class="donut-track" cx="110" cy="110" r="92"/>' +
           '<circle class="donut-fill" id="donutFill" cx="110" cy="110" r="92" transform="rotate(-90 110 110)"/>' +
         '</svg>' +
-        '<div class="donut-center"><span class="donut-num" id="donutNum">0</span><span class="donut-unit">점</span><div class="donut-cap">100점 만점</div></div>' +
+        '<div class="donut-center"><span class="donut-num" id="donutNum">0</span><span class="donut-unit">' + tx('점', 'pts') + '</span><div class="donut-cap">' + tx('100점 만점', 'out of 100') + '</div></div>' +
       '</div>' +
-      '<p class="band-line">' + M.band.t + '<span class="band-score">' + M.score + '점</span></p>' +
+      '<p class="band-line">' + M.band.t + '<span class="band-score">' + tx(M.score + '점', M.score + ' pts') + '</span></p>' +
       '<p class="summary-line">' + esc(M.summary) + '</p>' +
     '</div>' +
 
     // 2) 사주팔자 8자 좌우 대조
     '<div class="card">' +
-      '<h3 class="card-title">사주팔자 대조 <span class="quiet-note">천간·지지 8글자</span></h3>' +
-      '<div class="cmp-names"><span><span class="who">나</span>' + esc(myName) + '</span>' +
-        '<span><span class="who">상대</span>' + esc(oName) + '</span></div>' +
+      '<h3 class="card-title">' + tx('사주팔자 대조', 'Four Pillars, side by side') + ' <span class="quiet-note">' + tx('천간·지지 8글자', '8 characters: heavenly stems & earthly branches') + '</span></h3>' +
+      '<div class="cmp-names"><span><span class="who">' + tx('나', 'You') + '</span>' + esc(myName) + '</span>' +
+        '<span><span class="who">' + tx('상대', 'Partner') + '</span>' + esc(oName) + '</span></div>' +
       cmpRows +
-      '<p class="legend"><span class="rel rel-pos">합·상생</span> <span class="rel rel-neg">충·형·상극</span> <span class="rel rel-mid">같은 기운</span> 가운데 기호는 같은 기둥끼리 비교한 결과예요</p>' +
+      '<p class="legend"><span class="rel rel-pos">' + tx('합·상생', 'Harmony · generating') + '</span> <span class="rel rel-neg">' + tx('충·형·상극', 'Clash · punishment · overcoming') + '</span> <span class="rel rel-mid">' + tx('같은 기운', 'Same energy') + '</span> ' + tx('가운데 기호는 같은 기둥끼리 비교한 결과예요', 'Badges in the middle compare the matching pillars.') + '</p>' +
     '</div>' +
 
     // 3) 오행 분포 비교
     '<div class="card">' +
-      '<h3 class="card-title">오행 분포 비교</h3>' +
+      '<h3 class="card-title">' + tx('오행 분포 비교', 'Five Elements comparison') + '</h3>' +
       '<div class="chart-legend"><span class="lg"><i class="sw sw-me"></i>' + esc(myName) + '</span>' +
         '<span class="lg"><i class="sw sw-you"></i>' + esc(oName) + '</span></div>' +
       elemChartSVG(A, B) +
-      '<p class="chart-note">글자 8개(시각 모름은 6개) 기준 · 막대가 길수록 그 기운이 많아요' + myNote + youNote + '</p>' +
+      '<p class="chart-note">' + tx('글자 8개(시각 모름은 6개) 기준 · 막대가 길수록 그 기운이 많아요', 'Based on 8 characters (6 when time is unknown) · a longer bar means more of that element') + myNote + youNote + '</p>' +
     '</div>' +
 
     // 4) 항목별 궁합
     '<div class="card">' +
-      '<h3 class="card-title">항목별 궁합 <span class="quiet-note">0~100</span></h3>' +
+      '<h3 class="card-title">' + tx('항목별 궁합', 'Compatibility by category') + ' <span class="quiet-note">0~100</span></h3>' +
       metricsHTML +
     '</div>' +
 
@@ -1758,7 +2118,7 @@ function renderResult() {
 
     // 6) 잠긴 상세 리포트
     lockedCardHTML(myName, oName) +
-    '<p class="foot-note">재미로 보는 궁합이에요. 절기 경계는 근사치예요.</p>';
+    '<p class="foot-note">' + tx('재미로 보는 궁합이에요. 절기 경계는 근사치예요.', 'Just for fun. Solar-term boundaries are approximate.') + '</p>';
 
   // 애니메이션: 도넛 그리기 + 숫자 올라가기 + 항목 막대 자라기
   const circle = $('#donutFill');
@@ -1793,7 +2153,7 @@ function openProfile(pid) {
   if (!p) return;
   if (!p.sample && state.user && p.ownerId === state.user.id) {
     // 내 프로필 카드는 궁합 대상이 아니라 내 사주 화면으로 안내
-    toast('내 프로필이에요. 내 사주 탭에서 고칠 수 있어요.');
+    toast(tx('내 프로필이에요. 내 사주 탭에서 고칠 수 있어요.', "That's your own profile. You can edit it in the My Chart tab."));
     syncMeForm();
     renderMeResult();
     showTab('me');
@@ -1802,7 +2162,7 @@ function openProfile(pid) {
   const my = getMy();
   const mySaju = computeSaju(my.date, my.time, my.timeUnknown);
   if (!mySaju) {
-    toast('먼저 내 사주를 넣어 주세요');
+    toast(tx('먼저 내 사주를 넣어 주세요', 'Add your Four Pillars first'));
     showTab('me');
     return;
   }
@@ -1828,16 +2188,16 @@ function syncMeForm() {
   $('#myDate').max = new Date().toISOString().slice(0, 10);
   $('#meError').hidden = true;
   // 로그인 상태에 따라 화면 문구와 카드, 선택 입력칸을 바꾼다
-  $('#meTitle').textContent = logged ? '내 프로필' : '내 사주';
+  $('#meTitle').textContent = logged ? tx('내 프로필', 'My profile') : tx('내 사주', 'My Four Pillars');
   $('#meSub').textContent = logged
-    ? '저장된 내 사주 정보를 불러왔어요. 고치고 저장하면 오늘의 추천에 보이는 내 프로필도 바뀌어요.'
-    : '양력 생년월일만 지원해요. 음력 입력은 아직 없어요.';
-  $('#meSubmit').textContent = logged ? '내 프로필 저장하기' : '내 사주 확인하기';
+    ? tx('저장된 내 사주 정보를 불러왔어요. 고치고 저장하면 오늘의 추천에 보이는 내 프로필도 바뀌어요.', "Your saved details are loaded. Edit and save them to update your profile in Today's Picks.")
+    : tx('양력 생년월일만 지원해요. 음력 입력은 아직 없어요.', "Only Gregorian (solar) calendar dates are supported. Lunar calendar input isn't available yet.");
+  $('#meSubmit').textContent = logged ? tx('내 프로필 저장하기', 'Save my profile') : tx('내 사주 확인하기', 'See my Four Pillars');
   $('#meAccountCard').hidden = !logged;
   $('#meGuestCard').hidden = logged;
   $$('#meForm .only-auth').forEach(el => { el.hidden = !logged; });
   if (logged) {
-    $('#meAccountNick').textContent = state.user.profile.nick || '회원';
+    $('#meAccountNick').textContent = state.user.profile.nick || tx('회원', 'Member');
     $('#meAccountEmail').textContent = state.user.email;
   }
 }
@@ -1876,7 +2236,7 @@ function syncOtherForm() {
   $('#otherTime').disabled = o.timeUnknown;
   $('#otherDate').max = new Date().toISOString().slice(0, 10);
   $('#matchError').hidden = true;
-  $('#matchMyName').textContent = getMy().nick || '나';
+  $('#matchMyName').textContent = getMy().nick || tx('나', 'Me');
 }
 
 /* ============================================================
@@ -1894,6 +2254,8 @@ $('#tabs').addEventListener('click', e => {
 });
 // 위임 클릭: 계정 바, 로그인 화면, 홈 요약 버튼, 뒤로, 지역 칩, 프로필 카드, 결제 버튼
 document.addEventListener('click', e => {
+  const langBtn = e.target.closest('.lang-btn[data-lang]');
+  if (langBtn) { applyLanguage(langBtn.dataset.lang); return; }
   const authOpen = e.target.closest('[data-auth-open]');
   if (authOpen) { openAuth(authOpen.dataset.authOpen); return; }
   const authAction = e.target.closest('[data-auth-action="logout"]');
@@ -1939,7 +2301,7 @@ document.addEventListener('click', e => {
   }
   const pay = e.target.closest('[data-pay]');
   if (pay) {
-    toast('결제는 아직 준비 중이에요. 프로토타입이라 돈이 오가지 않아요.');
+    toast(tx('결제는 아직 준비 중이에요. 프로토타입이라 돈이 오가지 않아요.', 'Payments are coming soon. This is a prototype, so nothing is charged.'));
     return;
   }
 });
@@ -1967,13 +2329,13 @@ $('#meForm').addEventListener('submit', async e => {
   const s = computeSaju(p.date, p.time, p.timeUnknown);
   const err = $('#meError');
   if (!s) {
-    err.textContent = '생년월일을 양력으로 넣어 주세요.';
+    err.textContent = tx('생년월일을 양력으로 넣어 주세요.', 'Enter your birth date on the Gregorian (solar) calendar.');
     err.hidden = false;
     $('#myDate').focus();
     return;
   }
   if (state.user && !p.nick) {
-    err.textContent = '닉네임을 넣어 주세요.';
+    err.textContent = tx('닉네임을 넣어 주세요.', 'Enter a nickname.');
     err.hidden = false;
     $('#myNick').focus();
     return;
@@ -1981,11 +2343,11 @@ $('#meForm').addEventListener('submit', async e => {
   err.hidden = true;
   const res = await applyMeForm();
   if (!res.ok) {
-    err.textContent = res.error || '저장하지 못했어요.';
+    err.textContent = res.error || tx('저장하지 못했어요.', "Couldn't save.");
     err.hidden = false;
     return;
   }
-  toast(state.user ? '내 프로필을 저장했어요' : '내 사주를 확인했어요');
+  toast(state.user ? tx('내 프로필을 저장했어요', 'Profile saved') : tx('내 사주를 확인했어요', 'Four Pillars updated'));
   const card = $('#meResult .me-card');
   if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
@@ -1995,16 +2357,16 @@ $('#loginForm').addEventListener('submit', async e => {
   e.preventDefault();
   const email = $('#loginEmail').value.trim();
   const pw = $('#loginPw').value;
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showFormErr('#loginError', '이메일 주소를 다시 확인해 주세요.'); $('#loginEmail').focus(); return; }
-  if (!pw) { showFormErr('#loginError', '비밀번호를 넣어 주세요.'); $('#loginPw').focus(); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showFormErr('#loginError', tx('이메일 주소를 다시 확인해 주세요.', 'Please check your email address.')); $('#loginEmail').focus(); return; }
+  if (!pw) { showFormErr('#loginError', tx('비밀번호를 넣어 주세요.', 'Enter your password.')); $('#loginPw').focus(); return; }
   showFormErr('#loginError', '');
   const btn = $('#loginSubmit');
-  btn.disabled = true; btn.textContent = '로그인 중…';
+  btn.disabled = true; btn.textContent = tx('로그인 중…', 'Logging in…');
   const res = await Store.auth.signIn({ email, password: pw });
-  btn.disabled = false; btn.textContent = '로그인';
+  btn.disabled = false; btn.textContent = tx('로그인', 'Log in');
   if (!res.ok) { showFormErr('#loginError', res.error); return; }
   $('#loginPw').value = '';
-  await afterAuth(res.user, '님, 다시 오신 걸 환영해요');
+  await afterAuth(res.user, 'login');
 });
 $('#loginEmail').addEventListener('input', () => showFormErr('#loginError', ''));
 $('#loginPw').addEventListener('input', () => showFormErr('#loginError', ''));
@@ -2027,11 +2389,11 @@ $('#signupForm').addEventListener('submit', async e => {
     bio: $('#suBio').value
   });
   let msg = '', focusSel = '';
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg = '이메일 주소를 다시 확인해 주세요.'; focusSel = '#suEmail'; }
-  else if (pw.length < 6) { msg = '비밀번호는 6자 이상으로 정해 주세요.'; focusSel = '#suPw'; }
-  else if (pw !== pw2) { msg = '비밀번호가 서로 같지 않아요. 한 번 더 확인해 주세요.'; focusSel = '#suPw2'; }
-  else if (!profile.nick) { msg = '닉네임을 넣어 주세요.'; focusSel = '#suNick'; }
-  else if (!computeSaju(profile.date, profile.time, profile.timeUnknown)) { msg = '생년월일을 양력으로 넣어 주세요.'; focusSel = '#suDate'; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg = tx('이메일 주소를 다시 확인해 주세요.', 'Please check your email address.'); focusSel = '#suEmail'; }
+  else if (pw.length < 6) { msg = tx('비밀번호는 6자 이상으로 정해 주세요.', 'Please use a password of at least 6 characters.'); focusSel = '#suPw'; }
+  else if (pw !== pw2) { msg = tx('비밀번호가 서로 같지 않아요. 한 번 더 확인해 주세요.', 'The passwords do not match. Please enter them again.'); focusSel = '#suPw2'; }
+  else if (!profile.nick) { msg = tx('닉네임을 넣어 주세요.', 'Enter a nickname.'); focusSel = '#suNick'; }
+  else if (!computeSaju(profile.date, profile.time, profile.timeUnknown)) { msg = tx('생년월일을 양력으로 넣어 주세요.', 'Enter your birth date on the Gregorian (solar) calendar.'); focusSel = '#suDate'; }
   if (msg) {
     showFormErr('#signupError', msg);
     if (focusSel) $(focusSel).focus();
@@ -2039,12 +2401,12 @@ $('#signupForm').addEventListener('submit', async e => {
   }
   showFormErr('#signupError', '');
   const btn = $('#signupSubmit');
-  btn.disabled = true; btn.textContent = '가입하는 중…';
+  btn.disabled = true; btn.textContent = tx('가입하는 중…', 'Signing up…');
   const res = await Store.auth.signUp({ email, password: pw, profile });
-  btn.disabled = false; btn.textContent = '가입하고 내 프로필 저장';
+  btn.disabled = false; btn.textContent = tx('가입하고 내 프로필 저장', 'Sign up & save my profile');
   if (!res.ok) { showFormErr('#signupError', res.error); return; }
   $('#suPw').value = ''; $('#suPw2').value = '';
-  await afterAuth(res.user, '님, 가입 완료! 추천 목록에 내 프로필이 보여요');
+  await afterAuth(res.user, 'signup');
 });
 ['#suEmail', '#suPw', '#suPw2', '#suNick', '#suDate'].forEach(sel => $(sel).addEventListener('input', () => showFormErr('#signupError', '')));
 
@@ -2065,7 +2427,7 @@ $('#matchForm').addEventListener('submit', e => {
   const s = computeSaju(o.date, o.time, o.timeUnknown);
   const err = $('#matchError');
   if (!s) {
-    err.textContent = '상대의 생년월일을 양력으로 넣어 주세요.';
+    err.textContent = tx('상대의 생년월일을 양력으로 넣어 주세요.', 'Enter their birth date on the Gregorian (solar) calendar.');
     err.hidden = false;
     $('#otherDate').focus();
     return;
@@ -2073,12 +2435,12 @@ $('#matchForm').addEventListener('submit', e => {
   err.hidden = true;
   const my = getMy();
   if (!computeSaju(my.date, my.time, my.timeUnknown)) {
-    toast('먼저 내 사주를 넣어 주세요');
+    toast(tx('먼저 내 사주를 넣어 주세요', 'Add your Four Pillars first'));
     syncMeForm();
     showTab('me');
     return;
   }
-  currentMatch = { other: { nick: o.nick || '상대', gender: o.gender, saju: s }, source: 'match' };
+  currentMatch = { other: { nick: o.nick || tx('상대', 'Partner'), gender: o.gender, saju: s }, source: 'match' };
   renderResult();
   showTab('result');
 });
@@ -2087,6 +2449,12 @@ $('#matchForm').addEventListener('submit', e => {
    시작
    ============================================================ */
 (async function init() {
+  LANG = detectLang();
+  try {
+    const q = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
+    if (q === 'ko' || q === 'en') localStorage.setItem('ui.lang', q);   // 주소로 들어온 언어 선택은 다음 방문에도 유지
+  } catch (e) {}
+  applyStaticI18n();
   await refreshStore();
   syncMeForm();
   syncOtherForm();
